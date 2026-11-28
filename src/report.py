@@ -14,6 +14,8 @@ text-only and image-only models predict different classes.
 Each multimodal run gives three warning rows: "<model>" (learned agree head),
 "<model> [labels]" (its own two label heads compared) and "<model> [hybrid]"
 (learned head when a modality is missing, labels otherwise); see metrics.py.
+Post-level decision tables: what the system finally does with each post (a class, or ask a
+person), for every multimodal model and for the text+image pair of separate models.
 """
 import argparse
 import json
@@ -23,11 +25,13 @@ import pandas as pd
 
 from src.config import EXPERIMENT, FIG_DIR, RUNS_DIR
 from src.data import CONDITIONS
-from src.metrics import agreement_metrics, softmax
+from src.metrics import agreement_metrics, decide, decision_metrics, softmax
 
 SEEDS = (42, 43, 44)
 MODELS = ("text", "image", "multimodal", "multimodal_md0.3", "multimodal_swap0.25")
 WARNINGS = {"warning": "", "warning_labels": " [labels]", "warning_hybrid": " [hybrid]"}
+DECISION_COLS = ["macro_f1_with_ask", "auto_accuracy", "auto_macro_f1", "coverage", "ask_rate",
+                 "ask_precision", "ask_recall", "critical_recall"]
 
 
 def run_id(model, seed, quick):
@@ -93,6 +97,34 @@ def warning_baselines(split, quick):
                              "output": "warning", "macro_f1": m["conflict_f1"],
                              "critical_recall": m["conflict_recall"], "ece": np.nan,
                              "auroc": auroc, "ap": ap})
+    return pd.DataFrame(rows)
+
+
+def collect_decisions(split, quick):
+    """Post-level decision metrics per run and condition, plus the text+image pair baseline."""
+    rows = []
+    for model in MODELS[2:]:
+        for seed in SEEDS:
+            path = RUNS_DIR / run_id(model, seed, quick) / f"eval_{split}.json"
+            if not path.exists():
+                continue
+            res = json.loads(path.read_text())
+            for cond in CONDITIONS:
+                d = res.get(cond, {}).get("all", {}).get("decision")
+                if d:
+                    rows.append({"model": model, "seed": seed, "condition": cond,
+                                 **{k: d[k] for k in DECISION_COLS}})
+    for seed in SEEDS:
+        for cond in CONDITIONS:
+            t = RUNS_DIR / run_id("text", seed, quick) / f"pred_{split}_{cond}.npz"
+            v = RUNS_DIR / run_id("image", seed, quick) / f"pred_{split}_{cond}.npz"
+            if not (t.exists() and v.exists()):
+                continue
+            a, b = np.load(t), np.load(v)
+            d = decision_metrics(decide(a["text"].argmax(1), b["image"].argmax(1), cond),
+                                 decide(a["y_text_label"], a["y_image_label"]))
+            rows.append({"model": "text+image pair", "seed": seed, "condition": cond,
+                         **{k: d[k] for k in DECISION_COLS}})
     return pd.DataFrame(rows)
 
 
@@ -180,6 +212,26 @@ def main():
                    .unstack("condition").reindex(columns=list(CONDITIONS)))
     stress_warn = stress_warn.reindex([m for m in order if m in stress_warn.index]).round(4)
 
+    dec = collect_decisions(args.split, args.quick)
+    dec_text = []
+    if not dec.empty:
+        dec.to_csv(RUNS_DIR / f"summary_decision_{sfx}.csv", index=False)
+        d_order = ["text+image pair"] + list(MODELS[2:])
+        dclean = dec[dec["condition"] == "clean"]
+        dec_tab = (dclean.groupby("model")[DECISION_COLS].agg(lambda g: fmt(g.dropna()))
+                   .reindex([m for m in d_order if m in set(dclean["model"])]))
+        dec_stress = (dec.groupby(["model", "condition"])["macro_f1_with_ask"].mean()
+                      .unstack("condition").reindex(columns=list(CONDITIONS)))
+        dec_stress = dec_stress.reindex([m for m in d_order if m in dec_stress.index]).round(4)
+        dec_text = ["", "## Post-level decision, clean input (class or ask a person)", "",
+                    "macro_f1_with_ask: 6 outcomes (5 classes + ask). auto_*: posts that the "
+                    "system and the annotation both settle automatically. coverage: share of "
+                    "settled posts decided without asking. ask_precision / ask_recall: asking "
+                    "on the posts whose two labels name different specific classes.", "",
+                    dec_tab.to_string(), "",
+                    "## Stress tests: post-level decision macro-F1 (with ask) by condition", "",
+                    dec_stress.to_string()]
+
     text = [f"# Results on {args.split} (experiment {EXPERIMENT})", "",
             "## Clean input: humanitarian labels (macro-F1 overall and on agree / conflict posts)", "",
             label_tab.to_string(), "",
@@ -188,7 +240,7 @@ def main():
             "## Stress tests: label macro-F1 by condition (mean over seeds)", "",
             stress.to_string(), "",
             "## Stress tests: conflict-warning AUROC by condition", "",
-            stress_warn.to_string()]
+            stress_warn.to_string()] + dec_text
     (RUNS_DIR / f"summary_{sfx}.md").write_text("\n".join(text))
     plot_stress(df, FIG_DIR / f"stress_test_{sfx}.png")
     plot_curves(args.quick, FIG_DIR / "learning_curves.png")

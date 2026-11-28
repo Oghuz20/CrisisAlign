@@ -24,6 +24,10 @@ CrisisMMD v2.0 (CC BY-NC-SA 4.0), about 1.9 GB:
 hf download QCRI/CrisisMMD --repo-type dataset --local-dir CrisisMMD
 ```
 Official humanitarian split (tweet-level): train 13,608 / validation 2,237 / test 2,237 pairs.
+The split is by tweet, but the same picture is often posted in several tweets: 9% of test
+images had an identical or near-identical copy (resized, re-encoded, cropped, watermarked) in
+train. `prepare_data` removes these copies from train (about 555 pairs, 4%; 64-bit difference
+hash, at most 3 bits apart, checked by eye); validation and test stay as published.
 Text and image labels come from `files_individual_events/*.tsv`; 8 categories are merged into 5.
 
 ## Versions
@@ -40,6 +44,11 @@ Text and image labels come from `files_individual_events/*.tsv`; 8 categories ar
   modality is missing, labels otherwise). On the v2 test predictions the labels score already
   matches the text+image pair baseline (AUROC 0.825-0.828 vs 0.825), while the learned head
   reaches 0.78. Full training refuses to fall back to the CPU silently (`--device cpu` to force).
+  Post-level decision on top of the two label heads: both not humanitarian -> not humanitarian;
+  only one side relevant -> its class; same class -> that class; "other relevant information"
+  against a specific class -> the specific class; two different specific classes -> **ask a
+  person**. Reported with the share of posts asked, how well asking hits the truly ambiguous
+  posts, and the accuracy of the automatic decisions.
 
 ## Reproduce
 ```bash

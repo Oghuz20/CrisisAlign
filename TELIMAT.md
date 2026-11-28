@@ -6,6 +6,9 @@ Bu, **versiya 3**-dür (v2 + şəbəkələrin daxilində daha güclü regulariza
 `report/figures/v3/` qovluqlarına yazılır, versiya 1 və 2-nin nəticələri toxunulmaz qalır.
 Versiya 3-ə əlavə olaraq: şəkil etiketində nadir siniflərə çəki ("zərər görmüş şəxslər" ×1.5) və
 xəbərdarlığın iki yeni hesablanma üsulu (cədvəllərdə `[labels]` və `[hybrid]` sətirləri).
+Data hazırlığı da yeniləndi: test/validation şəkillərinin train-dəki nüsxələri silinir və hər
+post üçün yekun qərar (sinif və ya "insandan soruş") hesablanır. Köhnə `data/processed`
+qovluğu varsa, `reproduce` onu avtomatik yenidən qurur (şəkillərin yoxlanışı ilə ~5–15 dəqiqə).
 **Vacib:** tam öyrətmə GPU tapmasa, artıq CPU-da gizlicə davam etmir, xəta verib dayanır.
 Bu xətanı görsəniz, 3-cü addımı (PyTorch-un CUDA versiyası) yenidən edin.
 RTX 5070 Ti (16 GB) kimi kartda təxminən 1.5–2.5 saat çəkir.

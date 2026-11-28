@@ -21,6 +21,10 @@ FUSION_DROPOUT = 0.2      # dropout after each modality projection and before th
 # The image head predicts the critical class too rarely (55-79 times for 101 test images in v2).
 IMAGE_CLASS_WEIGHTS = True
 CLASS_WEIGHT_RANGE = (0.75, 1.5)
+# Train images that are copies of a validation/test image are removed from train
+# (same file, or 64-bit difference hash at most this many bits apart: resized, re-encoded,
+# cropped or watermarked copies). About 9% of test images had such a copy in train.
+DEDUP_MAX_DISTANCE = 3
 RUNS_DIR = ROOT / "runs" / EXPERIMENT
 FIG_DIR = ROOT / "report" / "figures" / EXPERIMENT
 
@@ -41,6 +45,8 @@ CLASSES = [
     "rescue_volunteering_or_donation_effort",
 ]
 CRITICAL_CLASS = "affected_individuals"          # missing these posts is the costliest error
+NOT_RELEVANT_CLASS = "not_humanitarian"
+GENERAL_CLASS = "other_relevant_information"     # catch-all: yields to a specific class
 
 TEXT_MODEL = "distilbert-base-uncased"
 IMAGE_SIZE = 224

@@ -46,7 +46,9 @@ def main():
     seeds = SEEDS[:1] if a.quick else SEEDS
     q = ["--quick"] if a.quick else []
 
-    step("1. Prepare data", "src.prepare_data", done=PROCESSED_DIR / "test.csv", force=a.force)
+    # dedup.json is written by the current prepare_data (train copies of val/test images removed);
+    # data prepared by an older version lacks it and is rebuilt.
+    step("1. Prepare data", "src.prepare_data", done=PROCESSED_DIR / "dedup.json", force=a.force)
     for model, md, sw in EXPERIMENTS:
         for seed in seeds:
             run = run_name(model, md, seed, a.quick, sw)
