@@ -56,10 +56,15 @@ python -m src.reproduce --quick --extra --workers 6
 ```
 
 ## 8. Tam iş (~1.5–2.5 saat)
-Kod artıq klonlanıbsa, əvvəlcə yeniləmələri gətir:
+Kod artıq klonlanıbsa, əvvəlcə **main** branch-a keç və yeniləmələri gətir
+(başqa branch-dasansa, məsələn `fix/overfitting-analysis`, `git pull` v3 kodunu gətirməz):
 ```
+git checkout main
 git pull
+git log --oneline -1
 ```
+Son əmr `ae86607 v3: rare-class image weights...` (və ya daha yeni commit) göstərməlidir.
+`git checkout main` "local changes would be overwritten" xətası versə, əvvəlcə `git stash` işlət.
 Sonra iki əmr, ARDICIL (birincisi öyrədir və validation-da yoxlayır, ikincisi eyni modelləri test-də yoxlayır):
 ```
 python -m src.reproduce --extra --workers 6
