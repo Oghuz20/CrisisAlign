@@ -13,7 +13,10 @@ Validation = official dev split. Model selection: mean macro-F1 of the label
 heads on validation; early stopping after --patience epochs without improvement.
 
 Against overfitting: 5 epochs max, patience 2, label smoothing 0.1, head dropout 0.3
-(v2); encoder dropout 0.2, fusion dropout 0.2, weight decay 0.05 (v3). Swap augmentation (multimodal only): in a fraction of each
+(v2); encoder dropout 0.2, fusion dropout 0.2, weight decay 0.05 (v3).
+Rare-class weights (v3, image label only, --no-class-weights to switch off):
+weight = sqrt(mean class count / class count) clipped to [0.75, 1.5], from the training
+split; validation loss stays unweighted so it remains comparable with v1/v2. Swap augmentation (multimodal only): in a fraction of each
 training batch the caption is exchanged with another post's caption, and the
 targets follow (text label of the new caption; conflict if labels differ). The
 model can then only spot these conflicts by comparing caption and image.
@@ -31,7 +34,8 @@ import torch.nn.functional as F
 from torch.utils.data import DataLoader
 from transformers import AutoTokenizer, get_linear_schedule_with_warmup
 
-from src.config import MAX_TEXT_LEN, RUNS_DIR, TEXT_MODEL
+from src.config import (CLASS_WEIGHT_RANGE, CLASSES, IMAGE_CLASS_WEIGHTS, MAX_TEXT_LEN,
+                        RUNS_DIR, TEXT_MODEL)
 from src.data import Collator, CrisisDataset, load_split
 from src.metrics import evaluate_outputs
 from src.models import build_model, param_groups
@@ -57,12 +61,23 @@ def to_device(b, device):
     return {k: v.to(device, non_blocking=True) if torch.is_tensor(v) else v for k, v in b.items()}
 
 
-def compute_loss(out, b, smoothing=0.0):
+def class_weights(labels):
+    """Capped inverse-square-root class frequency (labels: class names of the training split)."""
+    counts = labels.value_counts().reindex(CLASSES, fill_value=0)
+    if (counts == 0).any():
+        raise ValueError(f"class missing from training data: {list(counts[counts == 0].index)}")
+    lo, hi = CLASS_WEIGHT_RANGE
+    w = np.clip(np.sqrt(counts.mean() / counts), lo, hi)
+    return dict(zip(CLASSES, w.round(4).tolist()))
+
+
+def compute_loss(out, b, smoothing=0.0, image_weight=None):
     loss = 0.0
     if "text" in out:
         loss = loss + F.cross_entropy(out["text"].float(), b["text_label"], label_smoothing=smoothing)
     if "image" in out:
-        loss = loss + F.cross_entropy(out["image"].float(), b["image_label"], label_smoothing=smoothing)
+        loss = loss + F.cross_entropy(out["image"].float(), b["image_label"], weight=image_weight,
+                                      label_smoothing=smoothing)
     if "agree" in out:
         loss = loss + AGREE_WEIGHT * F.binary_cross_entropy_with_logits(out["agree"].float(), b["agree"])
     return loss
@@ -146,6 +161,8 @@ def main():
     p.add_argument("--swap-aug", type=float, default=0.0,
                    help="fraction of each training batch whose caption is swapped (multimodal)")
     p.add_argument("--label-smoothing", type=float, default=LABEL_SMOOTHING)
+    p.add_argument("--no-class-weights", action="store_true",
+                   help="plain image-label loss (v2 behaviour)")
     p.add_argument("--epochs", type=int, default=5)
     p.add_argument("--batch-size", type=int, default=32)
     p.add_argument("--lr-text", type=float, default=2e-5)
@@ -167,6 +184,10 @@ def main():
     set_seed(args.seed)
     device = torch.device(("cuda" if torch.cuda.is_available() else "cpu")
                           if args.device == "auto" else args.device)
+    if device.type == "cpu" and args.device == "auto" and not args.quick:
+        raise SystemExit("CUDA is not available: PyTorch is the CPU build or the GPU driver is missing.\n"
+                         "Install the CUDA build of PyTorch (see TELIMAT.md, step 3), or pass "
+                         "--device cpu to train on the CPU on purpose (about 10 min per epoch).")
     amp = device.type == "cuda"
     run_dir = RUNS_DIR / run_name(args.model, args.modality_dropout, args.seed, args.quick,
                                   args.swap_aug)
@@ -178,6 +199,13 @@ def main():
     gen = torch.Generator().manual_seed(args.seed)
     train_dl = make_loader(train_df, args.model, tokenizer, args.batch_size, True, args.workers, gen)
     val_dl = make_loader(val_df, args.model, tokenizer, args.batch_size * 2, False, args.workers)
+
+    weights, image_weight = None, None
+    if args.model != "text" and IMAGE_CLASS_WEIGHTS and not args.no_class_weights:
+        weights = class_weights(train_df["image_label"])
+        image_weight = torch.tensor([weights[c] for c in CLASSES], dtype=torch.float32,
+                                    device=device)
+        print("Image-label class weights: " + ", ".join(f"{c} {w:g}" for c, w in weights.items()))
 
     model = build_model(args.model, args.text_model, not args.no_pretrained,
                         args.modality_dropout).to(device)
@@ -209,7 +237,7 @@ def main():
             b = to_device(b, device)
             with torch.autocast(device.type, dtype=torch.bfloat16, enabled=amp):
                 out = model(b)
-            loss = compute_loss(out, b, args.label_smoothing)
+            loss = compute_loss(out, b, args.label_smoothing, image_weight)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -244,7 +272,7 @@ def main():
             break
 
     plot_curve(pd.DataFrame(hist), run_dir / "learning_curve.png")
-    cfg = {**vars(args), "n_params": n_params, "best_val_macro_f1": best,
+    cfg = {**vars(args), "n_params": n_params, "image_class_weights": weights, "best_val_macro_f1": best,
            "best_epoch": int(pd.DataFrame(hist).loc[pd.DataFrame(hist)["val_macro_f1"].idxmax(), "epoch"])}
     (run_dir / "config.json").write_text(json.dumps(cfg, indent=2))
     print(f"Best validation macro-F1 {best:.4f} | saved {run_dir.relative_to(RUNS_DIR.parent)}")

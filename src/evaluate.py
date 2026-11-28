@@ -37,13 +37,15 @@ def evaluate_run(run, split, conditions=CONDITIONS, workers=2):
         df = apply_condition(base, cond, seed=cfg["seed"])
         loader = make_loader(df, cfg["model"], tokenizer, 64, False, workers)
         outs, tgts, _ = predict(model, loader, device, amp)
-        results[cond] = evaluate_outputs(outs, tgts)
+        results[cond] = evaluate_outputs(outs, tgts, cond)
         np.savez_compressed(run_dir / f"pred_{split}_{cond}.npz", **outs,
                             **{f"y_{k}": v for k, v in tgts.items()})
         r = results[cond]["all"]
         msg = " | ".join(f"{h} macro-F1 {r[h]['macro_f1']:.4f}" for h in ("text", "image") if h in r)
-        if "warning" in r:
-            msg += f" | conflict-F1 {r['warning']['conflict_f1']:.4f}"
+        for w, label in (("warning", "learned"), ("warning_labels", "labels"),
+                         ("warning_hybrid", "hybrid")):
+            if w in r and "conflict_auroc" in r[w]:
+                msg += f" | {label} AUROC {r[w]['conflict_auroc']:.4f}"
         print(f"  {cond:14s} {msg}")
     (run_dir / f"eval_{split}.json").write_text(json.dumps(results, indent=2))
     return results

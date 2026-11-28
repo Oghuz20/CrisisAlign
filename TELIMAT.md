@@ -4,6 +4,10 @@ Bu təlimat layihənin bütün eksperimentlərini GPU olan kompüterdə işlətm
 5 model (text, image, multimodal, multimodal + modality dropout, multimodal + swap augmentation) × 3 seed = 15 öyrətmə.
 Bu, **versiya 3**-dür (v2 + şəbəkələrin daxilində daha güclü regularizasiya): nəticələr `runs/v3/` və
 `report/figures/v3/` qovluqlarına yazılır, versiya 1 və 2-nin nəticələri toxunulmaz qalır.
+Versiya 3-ə əlavə olaraq: şəkil etiketində nadir siniflərə çəki ("zərər görmüş şəxslər" ×1.5) və
+xəbərdarlığın iki yeni hesablanma üsulu (cədvəllərdə `[labels]` və `[hybrid]` sətirləri).
+**Vacib:** tam öyrətmə GPU tapmasa, artıq CPU-da gizlicə davam etmir, xəta verib dayanır.
+Bu xətanı görsəniz, 3-cü addımı (PyTorch-un CUDA versiyası) yenidən edin.
 RTX 5070 Ti (16 GB) kimi kartda təxminən 1.5–2.5 saat çəkir.
 
 ## 1. Kodu götür
@@ -36,8 +40,10 @@ pip install transformers pandas numpy scikit-learn pillow ftfy matplotlib huggin
 
 ## 5. GPU-nu yoxla (True çıxmalıdır)
 ```
-python -c "import torch; print(torch.cuda.is_available())"
+python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 ```
+Versiyanın sonunda `+cpu` yazılırsa və ya `False` çıxırsa, PyTorch CPU versiyasıdır:
+`pip uninstall -y torch torchvision` edib 3-cü addımı təkrarlayın.
 
 ## 6. Datanı yüklə (~1.9 GB)
 ```

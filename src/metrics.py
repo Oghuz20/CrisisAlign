@@ -1,10 +1,21 @@
-"""Metrics for the three outputs."""
+"""Metrics for the three outputs.
+
+Conflict warning, three scores (higher = caption and image more likely disagree):
+    learned  1 - sigmoid(agree head)
+    labels   1 - sum_c p_text(c) * p_image(c), from the model's own two label heads
+             (same formula as the text+image pair baseline, but inside one model)
+    hybrid   learned when the caption or the image is missing (the label heads then have
+             no evidence for that modality, the learned head was trained for this case),
+             labels otherwise. Missingness is visible at prediction time, so this is a
+             fair deployment rule.
+"""
 import numpy as np
-from sklearn.metrics import f1_score, recall_score, roc_auc_score
+from sklearn.metrics import average_precision_score, f1_score, recall_score, roc_auc_score
 
 from src.config import CLASSES, CRITICAL_CLASS
 
 CRIT = CLASSES.index(CRITICAL_CLASS)
+MISSING_CONDITIONS = ("text_missing", "image_missing")
 
 
 def softmax(z):
@@ -47,10 +58,24 @@ def agreement_metrics(conflict_score, agree):
            "conflict_recall": float(recall_score(conflict, pred, zero_division=0))}
     if 0 < conflict.sum() < len(conflict):
         out["conflict_auroc"] = float(roc_auc_score(conflict, conflict_score))
+        out["conflict_ap"] = float(average_precision_score(conflict, conflict_score))
     return out
 
 
-def evaluate_outputs(out, t):
+def warning_scores(out, condition="clean"):
+    """The three conflict scores of a multimodal model (see module docstring)."""
+    scores = {}
+    if "agree" in out:
+        scores["warning"] = 1 - 1 / (1 + np.exp(-out["agree"]))
+    if "text" in out and "image" in out:
+        scores["warning_labels"] = 1 - (softmax(out["text"]) * softmax(out["image"])).sum(1)
+        if "warning" in scores:
+            scores["warning_hybrid"] = (scores["warning"] if condition in MISSING_CONDITIONS
+                                        else scores["warning_labels"])
+    return scores
+
+
+def evaluate_outputs(out, t, condition="clean"):
     """out: dict of logits arrays; t: dict of target arrays. Overall + agree/conflict subsets."""
     res = {}
     for subset, m in (("all", np.ones(len(t["agree"]), bool)),
@@ -63,7 +88,6 @@ def evaluate_outputs(out, t):
         if "image" in out:
             r["image"] = class_metrics(out["image"][m], t["image_label"][m])
         res[subset] = r
-    if "agree" in out:
-        p_agree = 1 / (1 + np.exp(-out["agree"]))
-        res["all"]["warning"] = agreement_metrics(1 - p_agree, t["agree"])
+    for name, score in warning_scores(out, condition).items():
+        res["all"][name] = agreement_metrics(score, t["agree"])
     return res

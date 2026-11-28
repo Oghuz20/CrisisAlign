@@ -33,6 +33,13 @@ Text and image labels come from `files_individual_events/*.tsv`; 8 categories ar
   Model choices are made on validation; the test split is evaluated once.
 - **v3** (`runs/v3/`, `report/figures/v3/`): v2 + stronger regularisation inside the networks
   (DistilBERT dropout and attention dropout 0.2, fusion dropout 0.2, weight decay 0.05).
+  Also: rare-class weights on the image-label loss (sqrt(mean count / class count), clipped to
+  [0.75, 1.5]) because the image head predicted `affected_individuals` too rarely, and two extra
+  conflict-warning scores reported next to the learned agree head: **labels** (the model's own text
+  and image label heads compared, 1 - sum p_text * p_image) and **hybrid** (learned head when a
+  modality is missing, labels otherwise). On the v2 test predictions the labels score already
+  matches the text+image pair baseline (AUROC 0.825-0.828 vs 0.825), while the learned head
+  reaches 0.78. Full training refuses to fall back to the CPU silently (`--device cpu` to force).
 
 ## Reproduce
 ```bash

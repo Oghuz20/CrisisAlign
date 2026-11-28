@@ -11,10 +11,16 @@ PROCESSED_DIR = ROOT / "data" / "processed"
 #                                    -> runs/v2/,       report/figures/v2/
 # v3: v2 + stronger regularisation inside the networks (encoder dropout 0.2,
 #     fusion dropout 0.2, weight decay 0.05)
+#     + rare-class weights on the image-label loss (capped inverse square root)
+#     + two extra warning scores computed from the label heads (see metrics.py)
 #                                    -> runs/v3/,       report/figures/v3/
 EXPERIMENT = "v3"
 ENCODER_DROPOUT = 0.2     # DistilBERT dropout and attention dropout (default 0.1)
 FUSION_DROPOUT = 0.2      # dropout after each modality projection and before the image head
+# Image-label loss weights: sqrt(mean class count / class count), clipped to [0.75, 1.5].
+# The image head predicts the critical class too rarely (55-79 times for 101 test images in v2).
+IMAGE_CLASS_WEIGHTS = True
+CLASS_WEIGHT_RANGE = (0.75, 1.5)
 RUNS_DIR = ROOT / "runs" / EXPERIMENT
 FIG_DIR = ROOT / "report" / "figures" / EXPERIMENT
 

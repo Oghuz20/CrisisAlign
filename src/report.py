@@ -11,6 +11,9 @@ Writes
     report/figures/v3/learning_curves.png
 The "pair of unimodal models" warning baseline flags a conflict whenever the
 text-only and image-only models predict different classes.
+Each multimodal run gives three warning rows: "<model>" (learned agree head),
+"<model> [labels]" (its own two label heads compared) and "<model> [hybrid]"
+(learned head when a modality is missing, labels otherwise); see metrics.py.
 """
 import argparse
 import json
@@ -24,6 +27,7 @@ from src.metrics import agreement_metrics, softmax
 
 SEEDS = (42, 43, 44)
 MODELS = ("text", "image", "multimodal", "multimodal_md0.3", "multimodal_swap0.25")
+WARNINGS = {"warning": "", "warning_labels": " [labels]", "warning_hybrid": " [hybrid]"}
 
 
 def run_id(model, seed, quick):
@@ -49,13 +53,15 @@ def collect(split, quick):
                                          "macro_f1": r[h]["macro_f1"],
                                          "critical_recall": r[h]["critical_recall"],
                                          "ece": r[h]["ece"]})
-                    if "warning" in r:
-                        rows.append({"model": model, "seed": seed, "condition": cond,
-                                     "subset": subset, "output": "warning",
-                                     "macro_f1": r["warning"]["conflict_f1"],
-                                     "critical_recall": r["warning"]["conflict_recall"],
-                                     "ece": np.nan,
-                                     "auroc": r["warning"].get("conflict_auroc", np.nan)})
+                    for key, suffix in WARNINGS.items():
+                        if key in r:
+                            rows.append({"model": model + suffix, "seed": seed, "condition": cond,
+                                         "subset": subset, "output": "warning",
+                                         "macro_f1": r[key]["conflict_f1"],
+                                         "critical_recall": r[key]["conflict_recall"],
+                                         "ece": np.nan,
+                                         "auroc": r[key].get("conflict_auroc", np.nan),
+                                         "ap": r[key].get("conflict_ap", np.nan)})
     return pd.DataFrame(rows)
 
 
@@ -77,14 +83,16 @@ def warning_baselines(split, quick):
             pt, pv = softmax(a["text"]), softmax(b["image"])
             pair = agreement_metrics(1 - (pt * pv).sum(1), y)
             pair_hard = agreement_metrics((pt.argmax(1) != pv.argmax(1)).astype(float), y)
-            entries = [("text+image pair", pair_hard, pair.get("conflict_auroc", np.nan))]
+            entries = [("text+image pair", pair_hard, pair.get("conflict_auroc", np.nan),
+                        pair.get("conflict_ap", np.nan))]
             if cond == "clean":
-                entries.append(("always conflict", agreement_metrics(np.ones(len(y)), y), 0.5))
-            for name, m, auroc in entries:
+                entries.append(("always conflict", agreement_metrics(np.ones(len(y)), y), 0.5,
+                                float(1 - y.mean())))
+            for name, m, auroc, ap in entries:
                 rows.append({"model": name, "seed": seed, "condition": cond, "subset": "all",
                              "output": "warning", "macro_f1": m["conflict_f1"],
                              "critical_recall": m["conflict_recall"], "ece": np.nan,
-                             "auroc": auroc})
+                             "auroc": auroc, "ap": ap})
     return pd.DataFrame(rows)
 
 
@@ -155,12 +163,12 @@ def main():
                                ["critical_recall"].apply(fmt).rename("critical_recall"))
     label_tab = label_tab.join(lab[lab["subset"] == "all"].groupby(["output", "model"])
                                ["ece"].apply(fmt).rename("ECE"))
-    order = ["always conflict", "text+image pair", "multimodal", "multimodal_md0.3",
-             "multimodal_swap0.25"]
-    warn_tab = (warn.groupby("model")[["macro_f1", "critical_recall", "auroc"]]
+    order = ["always conflict", "text+image pair"] + [m + sfx for m in MODELS[2:]
+                                                     for sfx in WARNINGS.values()]
+    warn_tab = (warn.groupby("model")[["macro_f1", "critical_recall", "auroc", "ap"]]
                 .agg(lambda g: fmt(g.dropna()) if g.notna().any() else "-")
                 .rename(columns={"macro_f1": "conflict_F1", "critical_recall": "conflict_recall",
-                                 "auroc": "AUROC"})
+                                 "auroc": "AUROC", "ap": "AP"})
                 .reindex([m for m in order if m in set(warn["model"])]))
     all_rows = df[df["subset"] == "all"]
     stress = (all_rows[all_rows["output"] != "warning"]
@@ -169,7 +177,8 @@ def main():
     w = all_rows[(all_rows["output"] == "warning") & all_rows["auroc"].notna()]
     stress_warn = (w[w["model"] != "always conflict"]
                    .groupby(["model", "condition"])["auroc"].mean()
-                   .unstack("condition").reindex(columns=list(CONDITIONS))).round(4)
+                   .unstack("condition").reindex(columns=list(CONDITIONS)))
+    stress_warn = stress_warn.reindex([m for m in order if m in stress_warn.index]).round(4)
 
     text = [f"# Results on {args.split} (experiment {EXPERIMENT})", "",
             "## Clean input: humanitarian labels (macro-F1 overall and on agree / conflict posts)", "",
