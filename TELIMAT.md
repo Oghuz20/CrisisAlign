@@ -2,9 +2,9 @@
 
 Bu təlimat layihənin bütün eksperimentlərini GPU olan kompüterdə işlətmək üçündür:
 5 model (text, image, multimodal, multimodal + modality dropout, multimodal + swap augmentation) × 3 seed = 15 öyrətmə.
-Bu, **versiya 3**-dür (v2 + şəbəkələrin daxilində daha güclü regularizasiya): nəticələr `runs/v3/` və
-`report/figures/v3/` qovluqlarına yazılır, versiya 1 və 2-nin nəticələri toxunulmaz qalır.
-Versiya 3-ə əlavə olaraq: şəkil etiketində nadir siniflərə çəki ("zərər görmüş şəxslər" ×1.5) və
+Bu, **versiya 4**-dür: nəticələr `runs/v4/` və `report/figures/v4/` qovluqlarına yazılır,
+versiya 1, 2 və 3-ün nəticələri toxunulmaz qalır.
+Versiya 4 = versiya 3 (şəbəkələrin daxilində güclü regularizasiya) + aşağıdakılar: şəkil etiketində nadir siniflərə çəki ("zərər görmüş şəxslər" ×1.5) və
 xəbərdarlığın iki yeni hesablanma üsulu (cədvəllərdə `[labels]` və `[hybrid]` sətirləri).
 Data hazırlığı da yeniləndi: test/validation şəkillərinin train-dəki nüsxələri silinir və hər
 post üçün yekun qərar (sinif və ya "insandan soruş") hesablanır. Köhnə `data/processed`
@@ -60,13 +60,15 @@ python -m src.reproduce --quick --extra --workers 6
 
 ## 8. Tam iş (~1.5–2.5 saat)
 Kod artıq klonlanıbsa, əvvəlcə **main** branch-a keç və yeniləmələri gətir
-(başqa branch-dasansa, məsələn `fix/overfitting-analysis`, `git pull` v3 kodunu gətirməz):
+(başqa branch-dasansa, məsələn `fix/overfitting-analysis`, `git pull` yeni kodu gətirməz):
 ```
 git checkout main
 git pull
 git log --oneline -1
 ```
-Son əmr `ae86607 v3: rare-class image weights...` (və ya daha yeni commit) göstərməlidir.
+Son əmr `v4: ...` ilə başlayan commit (və ya daha yeni) göstərməlidir. Əks halda kod köhnədir:
+`git pull`-u təkrarla. Öyrətmə başlayanda `Image-label class weights: affected_individuals 1.5 ...`
+sətri çıxmalıdır; bu sətir yoxdursa, köhnə kod işləyir — dayandır və yaz.
 `git checkout main` "local changes would be overwritten" xətası versə, əvvəlcə `git stash` işlət.
 Sonra iki əmr, ARDICIL (birincisi öyrədir və validation-da yoxlayır, ikincisi eyni modelləri test-də yoxlayır):
 ```
@@ -79,10 +81,10 @@ GPU yaddaşı çatmasa (out of memory): `--extra --workers 6 --batch-size 16`.
 Prosessor zəifdirsə və ya kompüter donursa, `--workers 6` əvəzinə `--workers 2` yazın.
 
 ## 9. Nəticələri geri göndər
-GitHub ilə: `runs/v3/` və `report/figures/v3/` qovluqlarını commit edib push et:
+GitHub ilə: `runs/v4/` və `report/figures/v4/` qovluqlarını commit edib push et:
 ```
-git add runs/v3 report/figures/v3
-git commit -m "Version 3 runs: validation and test results"
+git add runs/v4 report/figures/v4
+git commit -m "Version 4 runs: validation and test results"
 git push
 ```
 (`.pt` faylları `.gitignore`-a görə avtomatik çıxarılır).

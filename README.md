@@ -37,7 +37,9 @@ Text and image labels come from `files_individual_events/*.tsv`; 8 categories ar
   Model choices are made on validation; the test split is evaluated once.
 - **v3** (`runs/v3/`, `report/figures/v3/`): v2 + stronger regularisation inside the networks
   (DistilBERT dropout and attention dropout 0.2, fusion dropout 0.2, weight decay 0.05).
-  Also: rare-class weights on the image-label loss (sqrt(mean count / class count), clipped to
+  Result: the rise of validation loss after its minimum fell from 0.13 to 0.04 (multimodal) and
+  from 0.05 to 0.01 (modality dropout); accuracy unchanged (image macro-F1 0.70, text 0.69).
+- **v4** (`runs/v4/`, `report/figures/v4/`): v3 + rare-class weights on the image-label loss (sqrt(mean count / class count), clipped to
   [0.75, 1.5]) because the image head predicted `affected_individuals` too rarely, and two extra
   conflict-warning scores reported next to the learned agree head: **labels** (the model's own text
   and image label heads compared, 1 - sum p_text * p_image) and **hybrid** (learned head when a
@@ -53,10 +55,10 @@ Text and image labels come from `files_individual_events/*.tsv`; 8 categories ar
 ## Reproduce
 ```bash
 python -m src.reproduce --quick        # ~10-minute check that every step runs (CPU)
-python -m src.reproduce                # all v3 runs (5 models x 3 seeds), evaluated on validation; GPU recommended
+python -m src.reproduce                # all v4 runs (5 models x 3 seeds), evaluated on validation; GPU recommended
 python -m src.reproduce --split test   # final test numbers, once
 ```
-Tables: `runs/v3/summary_<split>.md`. Figures: `report/figures/v3/`.
+Tables: `runs/v4/summary_<split>.md`. Figures: `report/figures/v4/`.
 
 ## Code
 | File | Step |
