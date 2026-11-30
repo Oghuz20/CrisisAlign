@@ -1,0 +1,27 @@
+{
+  "checkpoint": {
+    "file": "best_warning_epoch2.pt",
+    "epoch": 2,
+    "metric": "conflict_ap",
+    "score": 0.7990812854255089,
+    "sha256": "c174d9980108c6c672b9ab177a0fdfc143c5d81ba641ecc560d05667b1580f9d"
+  },
+  "dataset": {
+    "file": "val.csv",
+    "sha256": "b9a2b96fb3bf78e4fe25886e797c2a7de7d4d9617b65638de55e67d7fd119ad9",
+    "bytes": 583008
+  },
+  "config_sha256": "97ef3b3f118e5d40fb6ca5c499941370c93b4b1cd6aa7a5cb853fcf963e44c11",
+  "metrics_sha256": "d5344d740a14f18f99a5d1fb9c1d254dec4e6d7f3ec55595aaa184a2634be665",
+  "predictions": {
+    "clean": "aa7f52becaef6cb739eb383ef1c19da3699bd4a9454c476652dd351e227cb543",
+    "text_missing": "8c8dfcc031bfb5eb8dcfa1824b9053f31d195201fd8f888cf5c17476c3057611",
+    "image_missing": "069424196c6f4212e059407c92f5f628416fbb9beaaf129df9573726dc2977ff",
+    "text_swapped": "be5012ceb7cde873969793d5356a4b129644efaaab15cdcb1698c32536cf6cda",
+    "image_swapped": "cf83c786f7a97b377d85d3d07c28f871db1d736a13d0d34f2e67ce47a0605ade"
+  },
+  "device": "cuda",
+  "torch": "2.11.0+cu128",
+  "cuda": "12.8",
+  "autocast_dtype": "torch.bfloat16"
+}

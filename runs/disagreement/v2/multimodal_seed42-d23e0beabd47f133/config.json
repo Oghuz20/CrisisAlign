@@ -1,0 +1,143 @@
+{
+  "model": "multimodal",
+  "recipe": "v2",
+  "tag": "rare-image",
+  "modality_dropout": 0.0,
+  "swap_aug": 0.0,
+  "image_class_weighting": "capped-sqrt",
+  "label_smoothing": 0.1,
+  "epochs": 5,
+  "batch_size": 32,
+  "lr_text": 2e-05,
+  "lr_image": 0.0001,
+  "lr_head": 0.001,
+  "weight_decay": 0.01,
+  "patience": 2,
+  "seed": 42,
+  "workers": 6,
+  "text_model": "distilbert-base-uncased",
+  "no_pretrained": false,
+  "device": "cuda",
+  "quick": false,
+  "encoder_dropout": null,
+  "fusion_dropout": 0.0,
+  "training_config": {
+    "model": "multimodal",
+    "recipe": "v2",
+    "tag": "rare-image",
+    "modality_dropout": 0.0,
+    "swap_aug": 0.0,
+    "image_class_weighting": "capped-sqrt",
+    "label_smoothing": 0.1,
+    "epochs": 5,
+    "batch_size": 32,
+    "lr_text": 2e-05,
+    "lr_image": 0.0001,
+    "lr_head": 0.001,
+    "weight_decay": 0.01,
+    "patience": 2,
+    "seed": 42,
+    "workers": 6,
+    "text_model": "distilbert-base-uncased",
+    "no_pretrained": false,
+    "device": "cuda",
+    "quick": false,
+    "encoder_dropout": null,
+    "fusion_dropout": 0.0
+  },
+  "config_sha256": "d23e0beabd47f133ec0383df2e2842a32e2278983fc0bf231390fc8d509f7d06",
+  "n_params": 71095867,
+  "dataset": {
+    "train": {
+      "file": "train.csv",
+      "sha256": "c4d5ca190a25128b150a2820ec8ddccef39afa063e15ffd5a2eca28bfebe1b87",
+      "bytes": 3588241
+    },
+    "val": {
+      "file": "val.csv",
+      "sha256": "b9a2b96fb3bf78e4fe25886e797c2a7de7d4d9617b65638de55e67d7fd119ad9",
+      "bytes": 583008
+    }
+  },
+  "provenance": {
+    "git_commit": "48e25690dfbf7e6e7fc2bb764eab8ff7faa5f89f",
+    "source_dirty": false,
+    "source_sha256": {
+      "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts.py": "dfedaa2a2461b400721b89fcde6d97b31479f6c49ec41f69def680c8ba3b0300",
+      "config.py": "e7c6249291c7742514bea9fc8db410c0c3b7b60f604aaef8b163b20cf1dc8ccc",
+      "data.py": "1750ef8dcef6c912040cc6e4bf665c29b97592b9612dbaaf8121569e97877042",
+      "diagnose.py": "8f00797e4203a637a1ae874cde6f762a58a3cae594c5717d466b0dcd94303942",
+      "evaluate.py": "534b350c35c4a6d3a591e962d0c076eb93ce118898a1a1bf154ea067c760a82d",
+      "metrics.py": "413c7800d7808a2ecd8cadd75c5038df089fc21506c649b8278bb95ca36760e0",
+      "models.py": "ffd93085948e186a0340b64aee0f43658eacbb228289a1820f37113660a2a8d0",
+      "precision.py": "5f84c441c6a2bc8e37688f97374a99d6bcbae3079e4004a01703d60637ea8860",
+      "prepare_data.py": "ec4f5a97b86165d43e712501af8c960bfb2f01b5f1917a309316c25f587c2567",
+      "report.py": "becf708434caf23112e9b9ae56e8e77afaf4b53880ee3d94040d0cb1ce66a348",
+      "reproduce.py": "ac549680122db60c3e30c9848895119a62e953a35438cdf4f52dca852db04507",
+      "train.py": "e88560f4e57031b64c6ec865c5a75b1718f78bb113908875d1e1900fa8b31c76"
+    },
+    "python": "3.14.6",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "packages": {
+      "torch": "2.11.0+cu128",
+      "torchvision": "0.26.0+cu128",
+      "transformers": "5.24.0",
+      "numpy": "2.5.5",
+      "pandas": "3.1.1",
+      "scikit-learn": "1.9.1"
+    },
+    "device": "cuda",
+    "cuda": "12.8",
+    "autocast_dtype": "torch.bfloat16",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti"
+  },
+  "history_sha256": "37a25a8e4f66f90677c43f30b00ddd70a00c5ab13dac511c1be390dc56560b69",
+  "pretrained": {
+    "text_revision": null,
+    "image_weights": "MobileNet_V3_Large_Weights.IMAGENET1K_V2"
+  },
+  "best_epoch": 4,
+  "best_val_macro_f1": 0.6916005081923953,
+  "warning_status": "selected",
+  "checkpoints": {
+    "classification": {
+      "file": "best_classification_epoch4.pt",
+      "epoch": 4,
+      "metric": "macro_f1",
+      "score": 0.6916005081923953,
+      "sha256": "0b7a16005bef09cb649aae805ee16febc61881a59683264f324ccc8083d2710b"
+    },
+    "warning": {
+      "file": "best_warning_epoch2.pt",
+      "epoch": 2,
+      "metric": "conflict_ap",
+      "score": 0.8006609118991176,
+      "sha256": "85bba14d1e600fbc4ca72a622b963036ac9894e7000f70a35481533091187d84"
+    },
+    "last": {
+      "file": "last.pt",
+      "epoch": 5,
+      "metric": null,
+      "score": null,
+      "sha256": "7288bb2e56b660dc3bbda5406fb0edaee824856e12752b7890c1c049ce39e15a"
+    }
+  },
+  "image_class_weighting_details": {
+    "method": "capped-sqrt",
+    "counts": {
+      "affected_individuals": 498,
+      "infrastructure_and_utility_damage": 2991,
+      "not_humanitarian": 6565,
+      "other_relevant_information": 1860,
+      "rescue_volunteering_or_donation_effort": 1694
+    },
+    "weights": {
+      "affected_individuals": 1.5,
+      "infrastructure_and_utility_damage": 0.9539024003366929,
+      "not_humanitarian": 0.75,
+      "other_relevant_information": 1.2096387090580447,
+      "rescue_volunteering_or_donation_effort": 1.2675218223951545
+    }
+  }
+}

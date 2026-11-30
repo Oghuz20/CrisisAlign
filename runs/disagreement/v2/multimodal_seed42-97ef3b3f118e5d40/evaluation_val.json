@@ -1,0 +1,27 @@
+{
+  "checkpoint": {
+    "file": "best_classification_epoch4.pt",
+    "epoch": 4,
+    "metric": "macro_f1",
+    "score": 0.6926150445339385,
+    "sha256": "b9084336670d4b90428c6d11d6bc239e221f44db4f0f6819724ec6221ec07142"
+  },
+  "dataset": {
+    "file": "val.csv",
+    "sha256": "b9a2b96fb3bf78e4fe25886e797c2a7de7d4d9617b65638de55e67d7fd119ad9",
+    "bytes": 583008
+  },
+  "config_sha256": "97ef3b3f118e5d40fb6ca5c499941370c93b4b1cd6aa7a5cb853fcf963e44c11",
+  "metrics_sha256": "8954fe0f48e59808bb79316560c60953c9e46b4b1c2a823497825dcdf817c323",
+  "predictions": {
+    "clean": "08789fc113ca57af648035882992037f93990e4b0d782696af8dbfadca17591f",
+    "text_missing": "cea7af1ff69225d57ee9e6fae332e8c7cc050228689b5b2ae0eeb9c7d0504a17",
+    "image_missing": "1e158825f67af1529c7fb8d878d492a7d70cb01c81e4bc0341af30fe81d10874",
+    "text_swapped": "ae4fdb55aa27c86b103b7dc49a0a7665a0ddb5bbbaf0cc17c076ed44ca805174",
+    "image_swapped": "07ae79d7c18db0a4d94bc7e188319a2a00e35778fa4b29bb1d7f43ea59a06b22"
+  },
+  "device": "cuda",
+  "torch": "2.11.0+cu128",
+  "cuda": "12.8",
+  "autocast_dtype": "torch.bfloat16"
+}
