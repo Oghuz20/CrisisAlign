@@ -1,0 +1,617 @@
+{
+  "clean": {
+    "all": {
+      "text": {
+        "macro_f1": 0.7057135116535969,
+        "accuracy": 0.7277603933839965,
+        "critical_recall": 0.6573426573426573,
+        "ece": 0.042200942589973436,
+        "per_class_f1": {
+          "affected_individuals": 0.6738,
+          "infrastructure_and_utility_damage": 0.6118,
+          "not_humanitarian": 0.7099,
+          "other_relevant_information": 0.7289,
+          "rescue_volunteering_or_donation_effort": 0.8041
+        }
+      },
+      "image": {
+        "macro_f1": 0.6909589367961609,
+        "accuracy": 0.7715690657130085,
+        "critical_recall": 0.4367816091954023,
+        "ece": 0.04443151075817616,
+        "per_class_f1": {
+          "affected_individuals": 0.4606,
+          "infrastructure_and_utility_damage": 0.7825,
+          "not_humanitarian": 0.8338,
+          "other_relevant_information": 0.737,
+          "rescue_volunteering_or_donation_effort": 0.6409
+        }
+      },
+      "warning": {
+        "conflict_f1": 0.7435897435897436,
+        "conflict_recall": 0.7825020441537204,
+        "conflict_auroc": 0.776071628436557,
+        "conflict_ap": 0.7977872132317532
+      },
+      "warning_labels": {
+        "conflict_f1": 0.7872968980797637,
+        "conflict_recall": 0.8716271463614064,
+        "conflict_auroc": 0.8240406992215283,
+        "conflict_ap": 0.83557809723223
+      },
+      "warning_hybrid": {
+        "conflict_f1": 0.7872968980797637,
+        "conflict_recall": 0.8716271463614064,
+        "conflict_auroc": 0.8240406992215283,
+        "conflict_ap": 0.83557809723223
+      },
+      "decision": {
+        "macro_f1_with_ask": 0.6697860986917048,
+        "ask_rate": 0.07599463567277603,
+        "true_ask_rate": 0.07822977201609298,
+        "ask_precision": 0.5941176470588235,
+        "ask_recall": 0.5771428571428572,
+        "coverage": 0.966537342386033,
+        "auto_accuracy": 0.7340692423482188,
+        "auto_macro_f1": 0.71691572981203,
+        "critical_recall": 0.5378151260504201,
+        "support": {
+          "affected_individuals": 119,
+          "infrastructure_and_utility_damage": 392,
+          "not_humanitarian": 521,
+          "other_relevant_information": 566,
+          "rescue_volunteering_or_donation_effort": 464,
+          "ask": 175
+        }
+      }
+    },
+    "agree": {
+      "text": {
+        "macro_f1": 0.7236106515412541,
+        "accuracy": 0.777120315581854,
+        "critical_recall": 0.6875,
+        "ece": 0.03534038109186837,
+        "per_class_f1": {
+          "affected_individuals": 0.5238,
+          "infrastructure_and_utility_damage": 0.7574,
+          "not_humanitarian": 0.8174,
+          "other_relevant_information": 0.7279,
+          "rescue_volunteering_or_donation_effort": 0.7915
+        }
+      },
+      "image": {
+        "macro_f1": 0.7140872752322464,
+        "accuracy": 0.8333333333333334,
+        "critical_recall": 0.375,
+        "ece": 0.06163946872749741,
+        "per_class_f1": {
+          "affected_individuals": 0.3243,
+          "infrastructure_and_utility_damage": 0.7624,
+          "not_humanitarian": 0.8799,
+          "other_relevant_information": 0.8363,
+          "rescue_volunteering_or_donation_effort": 0.7675
+        }
+      }
+    },
+    "conflict": {
+      "text": {
+        "macro_f1": 0.6093358702659903,
+        "accuracy": 0.6868356500408831,
+        "critical_recall": 0.6535433070866141,
+        "ece": 0.0648126302687535,
+        "per_class_f1": {
+          "affected_individuals": 0.7004,
+          "infrastructure_and_utility_damage": 0.4678,
+          "not_humanitarian": 0.3383,
+          "other_relevant_information": 0.7293,
+          "rescue_volunteering_or_donation_effort": 0.8107
+        }
+      },
+      "image": {
+        "macro_f1": 0.625285934617857,
+        "accuracy": 0.7203597710547833,
+        "critical_recall": 0.4507042253521127,
+        "ece": 0.0437732608174069,
+        "per_class_f1": {
+          "affected_individuals": 0.5,
+          "infrastructure_and_utility_damage": 0.7882,
+          "not_humanitarian": 0.7896,
+          "other_relevant_information": 0.5339,
+          "rescue_volunteering_or_donation_effort": 0.5147
+        }
+      }
+    }
+  },
+  "text_missing": {
+    "all": {
+      "text": {
+        "macro_f1": 0.2435731909004108,
+        "accuracy": 0.40768886902101026,
+        "critical_recall": 0.006993006993006993,
+        "ece": 0.10009984482224626,
+        "per_class_f1": {
+          "affected_individuals": 0.0128,
+          "infrastructure_and_utility_damage": 0.06,
+          "not_humanitarian": 0.4987,
+          "other_relevant_information": 0.488,
+          "rescue_volunteering_or_donation_effort": 0.1583
+        }
+      },
+      "image": {
+        "macro_f1": 0.6456956615473113,
+        "accuracy": 0.7174787662047385,
+        "critical_recall": 0.4827586206896552,
+        "ece": 0.07336355128296793,
+        "per_class_f1": {
+          "affected_individuals": 0.4118,
+          "infrastructure_and_utility_damage": 0.7645,
+          "not_humanitarian": 0.7739,
+          "other_relevant_information": 0.6791,
+          "rescue_volunteering_or_donation_effort": 0.5993
+        }
+      },
+      "warning": {
+        "conflict_f1": 0.670846394984326,
+        "conflict_recall": 0.6999182338511856,
+        "conflict_auroc": 0.6756782800401896,
+        "conflict_ap": 0.7077129045521815
+      },
+      "warning_labels": {
+        "conflict_f1": 0.70656259034403,
+        "conflict_recall": 0.9991823385118561,
+        "conflict_auroc": 0.6402712797611849,
+        "conflict_ap": 0.6774899231623017
+      },
+      "warning_hybrid": {
+        "conflict_f1": 0.670846394984326,
+        "conflict_recall": 0.6999182338511856,
+        "conflict_auroc": 0.6756782800401896,
+        "conflict_ap": 0.7077129045521815
+      },
+      "decision": {
+        "macro_f1_with_ask": 0.40824558396325306,
+        "ask_rate": 0.0,
+        "true_ask_rate": 0.07822977201609298,
+        "ask_precision": 0.0,
+        "ask_recall": 0.0,
+        "coverage": 1.0,
+        "auto_accuracy": 0.549466537342386,
+        "auto_macro_f1": 0.5172316291965229,
+        "critical_recall": 0.3025210084033613,
+        "support": {
+          "affected_individuals": 119,
+          "infrastructure_and_utility_damage": 392,
+          "not_humanitarian": 521,
+          "other_relevant_information": 566,
+          "rescue_volunteering_or_donation_effort": 464,
+          "ask": 175
+        }
+      }
+    },
+    "agree": {
+      "text": {
+        "macro_f1": 0.2912514326813538,
+        "accuracy": 0.534516765285996,
+        "critical_recall": 0.0,
+        "ece": 0.22250652592445505,
+        "per_class_f1": {
+          "affected_individuals": 0.0,
+          "infrastructure_and_utility_damage": 0.1031,
+          "not_humanitarian": 0.7264,
+          "other_relevant_information": 0.4401,
+          "rescue_volunteering_or_donation_effort": 0.1867
+        }
+      },
+      "image": {
+        "macro_f1": 0.6263403026875188,
+        "accuracy": 0.7465483234714004,
+        "critical_recall": 0.3125,
+        "ece": 0.09657426539962814,
+        "per_class_f1": {
+          "affected_individuals": 0.1961,
+          "infrastructure_and_utility_damage": 0.6952,
+          "not_humanitarian": 0.7964,
+          "other_relevant_information": 0.7604,
+          "rescue_volunteering_or_donation_effort": 0.6836
+        }
+      }
+    },
+    "conflict": {
+      "text": {
+        "macro_f1": 0.15677708713898775,
+        "accuracy": 0.30253475061324614,
+        "critical_recall": 0.007874015748031496,
+        "ece": 0.027212426444105892,
+        "per_class_f1": {
+          "affected_individuals": 0.0149,
+          "infrastructure_and_utility_damage": 0.0194,
+          "not_humanitarian": 0.0915,
+          "other_relevant_information": 0.5145,
+          "rescue_volunteering_or_donation_effort": 0.1435
+        }
+      },
+      "image": {
+        "macro_f1": 0.6103669152500008,
+        "accuracy": 0.6933769419460344,
+        "critical_recall": 0.5211267605633803,
+        "ece": 0.05561226857361593,
+        "per_class_f1": {
+          "affected_individuals": 0.4837,
+          "infrastructure_and_utility_damage": 0.7845,
+          "not_humanitarian": 0.7524,
+          "other_relevant_information": 0.5122,
+          "rescue_volunteering_or_donation_effort": 0.519
+        }
+      }
+    }
+  },
+  "image_missing": {
+    "all": {
+      "text": {
+        "macro_f1": 0.6902706247206287,
+        "accuracy": 0.7125614662494412,
+        "critical_recall": 0.6853146853146853,
+        "ece": 0.02942646694172692,
+        "per_class_f1": {
+          "affected_individuals": 0.649,
+          "infrastructure_and_utility_damage": 0.5984,
+          "not_humanitarian": 0.6915,
+          "other_relevant_information": 0.7137,
+          "rescue_volunteering_or_donation_effort": 0.7988
+        }
+      },
+      "image": {
+        "macro_f1": 0.3632952200719564,
+        "accuracy": 0.5391148860080465,
+        "critical_recall": 0.05747126436781609,
+        "ece": 0.1409994833934078,
+        "per_class_f1": {
+          "affected_individuals": 0.0893,
+          "infrastructure_and_utility_damage": 0.2068,
+          "not_humanitarian": 0.6885,
+          "other_relevant_information": 0.4479,
+          "rescue_volunteering_or_donation_effort": 0.384
+        }
+      },
+      "warning": {
+        "conflict_f1": 0.7151922359089212,
+        "conflict_recall": 0.7833197056418643,
+        "conflict_auroc": 0.7127464072083232,
+        "conflict_ap": 0.7348352433980498
+      },
+      "warning_labels": {
+        "conflict_f1": 0.7370676461585552,
+        "conflict_recall": 0.9844644317252658,
+        "conflict_auroc": 0.7156211243732471,
+        "conflict_ap": 0.735055084057372
+      },
+      "warning_hybrid": {
+        "conflict_f1": 0.7151922359089212,
+        "conflict_recall": 0.7833197056418643,
+        "conflict_auroc": 0.7127464072083232,
+        "conflict_ap": 0.7348352433980498
+      },
+      "decision": {
+        "macro_f1_with_ask": 0.4549365438446844,
+        "ask_rate": 0.0,
+        "true_ask_rate": 0.07822977201609298,
+        "ask_precision": 0.0,
+        "ask_recall": 0.0,
+        "coverage": 1.0,
+        "auto_accuracy": 0.6168768186226964,
+        "auto_macro_f1": 0.5801533555085958,
+        "critical_recall": 0.4369747899159664,
+        "support": {
+          "affected_individuals": 119,
+          "infrastructure_and_utility_damage": 392,
+          "not_humanitarian": 521,
+          "other_relevant_information": 566,
+          "rescue_volunteering_or_donation_effort": 464,
+          "ask": 175
+        }
+      }
+    },
+    "agree": {
+      "text": {
+        "macro_f1": 0.7060102972917904,
+        "accuracy": 0.7534516765285996,
+        "critical_recall": 0.8125,
+        "ece": 0.03307753410447514,
+        "per_class_f1": {
+          "affected_individuals": 0.5,
+          "infrastructure_and_utility_damage": 0.7556,
+          "not_humanitarian": 0.7875,
+          "other_relevant_information": 0.7036,
+          "rescue_volunteering_or_donation_effort": 0.7834
+        }
+      },
+      "image": {
+        "macro_f1": 0.6060636480521502,
+        "accuracy": 0.7504930966469427,
+        "critical_recall": 0.25,
+        "ece": 0.313366506696923,
+        "per_class_f1": {
+          "affected_individuals": 0.32,
+          "infrastructure_and_utility_damage": 0.5,
+          "not_humanitarian": 0.8251,
+          "other_relevant_information": 0.6352,
+          "rescue_volunteering_or_donation_effort": 0.75
+        }
+      }
+    },
+    "conflict": {
+      "text": {
+        "macro_f1": 0.6017776824359787,
+        "accuracy": 0.678659035159444,
+        "critical_recall": 0.6692913385826772,
+        "ece": 0.04284397293969636,
+        "per_class_f1": {
+          "affected_individuals": 0.68,
+          "infrastructure_and_utility_damage": 0.4503,
+          "not_humanitarian": 0.3529,
+          "other_relevant_information": 0.7188,
+          "rescue_volunteering_or_donation_effort": 0.8069
+        }
+      },
+      "image": {
+        "macro_f1": 0.18893587091700637,
+        "accuracy": 0.36385936222403925,
+        "critical_recall": 0.014084507042253521,
+        "ece": 0.021840532929411894,
+        "per_class_f1": {
+          "affected_individuals": 0.023,
+          "infrastructure_and_utility_damage": 0.1166,
+          "not_humanitarian": 0.5661,
+          "other_relevant_information": 0.202,
+          "rescue_volunteering_or_donation_effort": 0.037
+        }
+      }
+    }
+  },
+  "text_swapped": {
+    "all": {
+      "text": {
+        "macro_f1": 0.680788509878863,
+        "accuracy": 0.6987036209208761,
+        "critical_recall": 0.5918367346938775,
+        "ece": 0.04793463817226819,
+        "per_class_f1": {
+          "affected_individuals": 0.6322,
+          "infrastructure_and_utility_damage": 0.6091,
+          "not_humanitarian": 0.6766,
+          "other_relevant_information": 0.6557,
+          "rescue_volunteering_or_donation_effort": 0.8304
+        }
+      },
+      "image": {
+        "macro_f1": 0.6192619249095167,
+        "accuracy": 0.7121144389807779,
+        "critical_recall": 0.3563218390804598,
+        "ece": 0.037682489073590925,
+        "per_class_f1": {
+          "affected_individuals": 0.3647,
+          "infrastructure_and_utility_damage": 0.7489,
+          "not_humanitarian": 0.7841,
+          "other_relevant_information": 0.6385,
+          "rescue_volunteering_or_donation_effort": 0.5602
+        }
+      },
+      "warning": {
+        "conflict_f1": 0.7545919903643481,
+        "conflict_recall": 0.6560209424083769,
+        "conflict_auroc": 0.6047040363770273,
+        "conflict_ap": 0.8920270723528991
+      },
+      "warning_labels": {
+        "conflict_f1": 0.9061437908496732,
+        "conflict_recall": 0.9073298429319372,
+        "conflict_auroc": 0.7701090350160911,
+        "conflict_ap": 0.9439150384327744
+      },
+      "warning_hybrid": {
+        "conflict_f1": 0.9061437908496732,
+        "conflict_recall": 0.9073298429319372,
+        "conflict_auroc": 0.7701090350160911,
+        "conflict_ap": 0.9439150384327744
+      },
+      "decision": {
+        "macro_f1_with_ask": 0.6099471867173162,
+        "ask_rate": 0.09611086276262852,
+        "true_ask_rate": 0.10147518998658918,
+        "ask_precision": 0.6093023255813953,
+        "ask_recall": 0.5770925110132159,
+        "coverage": 0.9582089552238806,
+        "auto_accuracy": 0.6749740394600208,
+        "auto_macro_f1": 0.6445574998954481,
+        "critical_recall": 0.465,
+        "support": {
+          "affected_individuals": 200,
+          "infrastructure_and_utility_damage": 443,
+          "not_humanitarian": 202,
+          "other_relevant_information": 581,
+          "rescue_volunteering_or_donation_effort": 584,
+          "ask": 227
+        }
+      }
+    },
+    "agree": {
+      "text": {
+        "macro_f1": 0.589438542931591,
+        "accuracy": 0.691131498470948,
+        "critical_recall": 1.0,
+        "ece": 0.09167758587303512,
+        "per_class_f1": {
+          "affected_individuals": 0.3333,
+          "infrastructure_and_utility_damage": 0.6087,
+          "not_humanitarian": 0.7853,
+          "other_relevant_information": 0.5166,
+          "rescue_volunteering_or_donation_effort": 0.7033
+        }
+      },
+      "image": {
+        "macro_f1": 0.5762529279846169,
+        "accuracy": 0.7553516819571865,
+        "critical_recall": 0.5,
+        "ece": 0.06086830671774136,
+        "per_class_f1": {
+          "affected_individuals": 0.2,
+          "infrastructure_and_utility_damage": 0.6486,
+          "not_humanitarian": 0.8516,
+          "other_relevant_information": 0.5977,
+          "rescue_volunteering_or_donation_effort": 0.5833
+        }
+      }
+    },
+    "conflict": {
+      "text": {
+        "macro_f1": 0.6784745730614719,
+        "accuracy": 0.7,
+        "critical_recall": 0.5876288659793815,
+        "ece": 0.04637476617753195,
+        "per_class_f1": {
+          "affected_individuals": 0.6423,
+          "infrastructure_and_utility_damage": 0.6092,
+          "not_humanitarian": 0.6276,
+          "other_relevant_information": 0.6718,
+          "rescue_volunteering_or_donation_effort": 0.8416
+        }
+      },
+      "image": {
+        "macro_f1": 0.620449807665284,
+        "accuracy": 0.7047120418848167,
+        "critical_recall": 0.35294117647058826,
+        "ece": 0.0431189137759633,
+        "per_class_f1": {
+          "affected_individuals": 0.375,
+          "infrastructure_and_utility_damage": 0.7579,
+          "not_humanitarian": 0.7685,
+          "other_relevant_information": 0.6444,
+          "rescue_volunteering_or_donation_effort": 0.5565
+        }
+      }
+    }
+  },
+  "image_swapped": {
+    "all": {
+      "text": {
+        "macro_f1": 0.6894596083182554,
+        "accuracy": 0.7049620026821636,
+        "critical_recall": 0.6713286713286714,
+        "ece": 0.04338155166613614,
+        "per_class_f1": {
+          "affected_individuals": 0.6713,
+          "infrastructure_and_utility_damage": 0.6158,
+          "not_humanitarian": 0.6567,
+          "other_relevant_information": 0.7104,
+          "rescue_volunteering_or_donation_effort": 0.793
+        }
+      },
+      "image": {
+        "macro_f1": 0.6358523464492465,
+        "accuracy": 0.6700938757264193,
+        "critical_recall": 0.40425531914893614,
+        "ece": 0.03871316481073572,
+        "per_class_f1": {
+          "affected_individuals": 0.4711,
+          "infrastructure_and_utility_damage": 0.7556,
+          "not_humanitarian": 0.6603,
+          "other_relevant_information": 0.6868,
+          "rescue_volunteering_or_donation_effort": 0.6056
+        }
+      },
+      "warning": {
+        "conflict_f1": 0.7310469314079422,
+        "conflict_recall": 0.6314968814968815,
+        "conflict_auroc": 0.5425622538242346,
+        "conflict_ap": 0.8840157502300183
+      },
+      "warning_labels": {
+        "conflict_f1": 0.8901734104046243,
+        "conflict_recall": 0.8804573804573804,
+        "conflict_auroc": 0.7534107590018132,
+        "conflict_ap": 0.9471605041481819
+      },
+      "warning_hybrid": {
+        "conflict_f1": 0.8901734104046243,
+        "conflict_recall": 0.8804573804573804,
+        "conflict_auroc": 0.7534107590018132,
+        "conflict_ap": 0.9471605041481819
+      },
+      "decision": {
+        "macro_f1_with_ask": 0.5457847067573579,
+        "ask_rate": 0.09655789003129191,
+        "true_ask_rate": 0.09745194456861869,
+        "ask_precision": 0.5648148148148148,
+        "ask_recall": 0.5596330275229358,
+        "coverage": 0.9534422981674097,
+        "auto_accuracy": 0.6566233766233767,
+        "auto_macro_f1": 0.5726773854884067,
+        "critical_recall": 0.48663101604278075,
+        "support": {
+          "affected_individuals": 187,
+          "infrastructure_and_utility_damage": 529,
+          "not_humanitarian": 56,
+          "other_relevant_information": 648,
+          "rescue_volunteering_or_donation_effort": 599,
+          "ask": 218
+        }
+      }
+    },
+    "agree": {
+      "text": {
+        "macro_f1": 0.6458078156920154,
+        "accuracy": 0.6900958466453674,
+        "critical_recall": 0.6428571428571429,
+        "ece": 0.1077423894557709,
+        "per_class_f1": {
+          "affected_individuals": 0.5806,
+          "infrastructure_and_utility_damage": 0.5957,
+          "not_humanitarian": 0.5234,
+          "other_relevant_information": 0.7088,
+          "rescue_volunteering_or_donation_effort": 0.8205
+        }
+      },
+      "image": {
+        "macro_f1": 0.6985194293947992,
+        "accuracy": 0.7348242811501597,
+        "critical_recall": 0.5714285714285714,
+        "ece": 0.042592192610231824,
+        "per_class_f1": {
+          "affected_individuals": 0.6154,
+          "infrastructure_and_utility_damage": 0.6575,
+          "not_humanitarian": 0.5655,
+          "other_relevant_information": 0.8097,
+          "rescue_volunteering_or_donation_effort": 0.8444
+        }
+      }
+    },
+    "conflict": {
+      "text": {
+        "macro_f1": 0.694083411777118,
+        "accuracy": 0.7073804573804574,
+        "critical_recall": 0.6744186046511628,
+        "ece": 0.042859371991638355,
+        "per_class_f1": {
+          "affected_individuals": 0.6824,
+          "infrastructure_and_utility_damage": 0.619,
+          "not_humanitarian": 0.6705,
+          "other_relevant_information": 0.7107,
+          "rescue_volunteering_or_donation_effort": 0.7877
+        }
+      },
+      "image": {
+        "macro_f1": 0.6141871783022734,
+        "accuracy": 0.6595634095634095,
+        "critical_recall": 0.3858267716535433,
+        "ece": 0.047724932726480346,
+        "per_class_f1": {
+          "affected_individuals": 0.4537,
+          "infrastructure_and_utility_damage": 0.7624,
+          "not_humanitarian": 0.67,
+          "other_relevant_information": 0.6345,
+          "rescue_volunteering_or_donation_effort": 0.5504
+        }
+      }
+    }
+  }
+}
