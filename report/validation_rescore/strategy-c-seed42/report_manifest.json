@@ -1,0 +1,83 @@
+{
+  "split": "val",
+  "class_order": [
+    "affected_individuals",
+    "infrastructure_and_utility_damage",
+    "not_humanitarian",
+    "other_relevant_information",
+    "rescue_volunteering_or_donation_effort"
+  ],
+  "overlap_report": {
+    "path": "report/diagnostics/rare-image-42/analysis.json",
+    "sha256": "cce061e20b77f92c18267a07a75f7487cda9a7804979f1f0c4df3a1ec64543a3"
+  },
+  "numpy": "2.5.5",
+  "scikit_learn": "1.9.1",
+  "matplotlib": "3.11.2",
+  "scorer_sha256": {
+    "rescore.py": "78b7aa128afb2aa2f39162d08c1562eae4bc6965282ba3e60cc408da64fbd242",
+    "rescore_report.py": "59631f9fdeae112cfbd8780aad9fd2b69ab047da4e870e607fc54843b5b4009a",
+    "metrics.py": "7acfeed75af3b8645d54a1ccbbd8cc40e3defef4c17f49a777086ad4232025c9",
+    "artifacts.py": "2d5cd59754c7294600e52e66a0c4bcd6d05346d9c3f59f5984c0b267806b4f88"
+  },
+  "num_seeds": 1,
+  "review_budgets_percent": [
+    50,
+    60,
+    70
+  ],
+  "historical_independent_pair": {
+    "alignment": "positional only; archives do not contain stable row IDs",
+    "artifacts": {
+      "runs/v2/text_seed42/pred_val_clean.npz": "a6ffc7400b554bab69ab91d4a53aea5f0a20f67ca8dbe50923cfa5f0fd9a2926",
+      "runs/v2/image_seed42/pred_val_clean.npz": "b869893b8d01f60c5a8248525a99c63cff29f9e1e8a375a76e4159ee5b17e677"
+    },
+    "soft": {
+      "ap": 0.8247514098705178,
+      "auroc": 0.8173389392333981,
+      "precision": 0.6710369487485102,
+      "recall": 0.9206868356500408,
+      "f1": 0.7762840399862116,
+      "alert_count": 1678,
+      "alert_rate": 0.7501117568171658,
+      "positives": 1223,
+      "prevalence": 0.546714349575324,
+      "budget_50_alerts": 1118,
+      "budget_50_tp": 892,
+      "budget_50_precision": 0.7978533094812165,
+      "budget_50_recall": 0.7293540474243663,
+      "budget_60_alerts": 1342,
+      "budget_60_tp": 1002,
+      "budget_60_precision": 0.7466467958271237,
+      "budget_60_recall": 0.8192968111201963,
+      "budget_70_alerts": 1565,
+      "budget_70_tp": 1090,
+      "budget_70_precision": 0.6964856230031949,
+      "budget_70_recall": 0.8912510220768601
+    },
+    "hard": {
+      "ap": 0.6933853761101967,
+      "auroc": 0.7245904032022656,
+      "precision": 0.7203626220362622,
+      "recall": 0.8446443172526574,
+      "f1": 0.7775686864885208,
+      "alert_count": 1434,
+      "alert_rate": 0.6410371032632991,
+      "positives": 1223,
+      "prevalence": 0.546714349575324,
+      "budget_50_alerts": 1118,
+      "budget_50_tp": 798,
+      "budget_50_precision": 0.7137745974955277,
+      "budget_50_recall": 0.6524938675388389,
+      "budget_60_alerts": 1342,
+      "budget_60_tp": 971,
+      "budget_60_precision": 0.7235469448584203,
+      "budget_60_recall": 0.7939493049877351,
+      "budget_70_alerts": 1565,
+      "budget_70_tp": 1064,
+      "budget_70_precision": 0.6798722044728435,
+      "budget_70_recall": 0.8699918233851186
+    }
+  },
+  "gpu_summary_rows": 8
+}

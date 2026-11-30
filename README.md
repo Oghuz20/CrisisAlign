@@ -11,6 +11,15 @@ The project compares label prediction and disagreement warnings on original,
 missing-modality and synthetically swapped pairs. The target is an annotation-based
 proxy for cross-modal disagreement.
 
+## Strategy C validation analysis
+
+The final research question is how warning scores and checkpoint selection affect
+humanitarian-label disagreement detection and affected-individuals recognition.
+See [the research plan](FINAL_RESEARCH.md), [the saved seed-42 report](report/validation_rescore/strategy-c-seed42/summary.md)
+and [the archive-only reproduction and GPU handoff](GPU_RESCORING_RUNBOOK.md).
+The offline scorer reads validation predictions and publishes results under
+`report/validation_rescore/`. Class weighting remains opt-in.
+
 ## Setup
 ```bash
 python -m venv .venv

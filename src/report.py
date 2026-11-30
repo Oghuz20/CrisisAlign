@@ -6,11 +6,11 @@ from pathlib import Path
 from statistics import mean, stdev
 
 from src.artifacts import (CONDITIONS, evaluation_complete, evaluation_directory, identity,
-                           model_name, read_json)
+                           read_json, report_model_name)
 from src.config import ROOT
 
 FIELDS = ("model", "seed", "objective", "checkpoint_epoch", "checkpoint_sha256",
-          "condition", "subset", "output", "macro_f1", "accuracy", "critical_recall", "ece",
+          "condition", "subset", "output", "scoring_method", "macro_f1", "accuracy", "critical_recall", "ece",
           "conflict_f1", "conflict_precision", "conflict_recall", "conflict_ap", "conflict_auroc")
 
 
@@ -31,13 +31,14 @@ def evaluation_rows(run_dir, split, archive):
             meta = read_json(directory / f"evaluation_{split}.json")
             if not evaluation_complete(directory, split, config, checkpoint, meta["dataset"]):
                 raise ValueError(f"Incomplete evaluation artifacts: {directory}")
-        common = {"model": model_name({"modality_dropout": 0, "swap_aug": 0, **config}),
+        common = {"model": report_model_name({"modality_dropout": 0, "swap_aug": 0, **config}),
                   "seed": config["seed"], "objective": objective,
                   "checkpoint_epoch": checkpoint["epoch"], "checkpoint_sha256": checkpoint.get("sha256")}
         for condition, subsets in read_json(path).items():
             for subset, outputs in subsets.items():
                 for output, metrics in outputs.items():
                     yield {**common, "condition": condition, "subset": subset, "output": output,
+                           "scoring_method": "learned" if output == "warning" else "argmax",
                            **{key: value for key, value in metrics.items() if key in FIELDS}}
 
 
@@ -51,6 +52,8 @@ def archived_baselines(directory, split, quick):
                 continue
             yield {"model": row["model"], "seed": int(row["seed"]), "objective": "classification",
                    "condition": row["condition"], "subset": row["subset"], "output": "warning",
+                   "scoring_method": ("hard decision / soft ranking" if row["model"] == "text+image pair"
+                                      else "always alert"),
                    "conflict_f1": float(row["macro_f1"]), "conflict_recall": float(row["critical_recall"]),
                    "conflict_auroc": float(row["auroc"]) if row["auroc"] else None}
 
@@ -88,9 +91,11 @@ def pair_baselines(runs, split):
                 hard["conflict_auroc"] = soft.get("conflict_auroc")
                 common = {"seed": seed, "objective": "classification", "condition": condition,
                           "subset": "all", "output": "warning"}
-                yield {**common, "model": "text+image pair", **hard}
+                yield {**common, "model": "text+image pair", "scoring_method": "hard decision / soft ranking",
+                       **hard}
                 if condition == "clean":
-                    yield {**common, "model": "always conflict", **agreement_metrics(np.ones(len(y)), y)}
+                    yield {**common, "model": "always conflict", "scoring_method": "always alert",
+                           **agreement_metrics(np.ones(len(y)), y)}
 
 
 def table(rows, group_keys, metrics):
@@ -131,7 +136,7 @@ def write_report(rows, split, output):
         table([r for r in label if r["condition"] == "clean"], ("objective", "model", "output", "subset"),
               ("macro_f1", "accuracy", "critical_recall", "ece")),
         "## Disagreement warning",
-        table(warning, ("objective", "model", "condition"), warning_metrics),
+        table(warning, ("objective", "model", "scoring_method", "condition"), warning_metrics),
         "## Stress-test classification",
         table([r for r in label if r["subset"] == "all" and r["condition"] != "clean"],
               ("objective", "model", "output", "condition"), ("macro_f1",)),
@@ -164,11 +169,12 @@ def main(argv=None):
             runs = sorted(set(path.resolve() for path in args.run_dir))
             configs = [read_json(run / "config.json")["training_config"] for run in runs]
             compare = {identity({k: v for k, v in config.items()
-                                 if k not in ("model", "seed", "modality_dropout", "swap_aug")})
+                                 if k not in ("model", "seed", "modality_dropout", "swap_aug",
+                                              "image_class_weighting")})
                        for config in configs}
             if len(compare) != 1:
                 raise ValueError("Report runs must share training settings outside model, seed and interventions")
-            ids = [(model_name(config), config["seed"]) for config in configs]
+            ids = [(report_model_name(config), config["seed"]) for config in configs]
             if len(ids) != len(set(ids)):
                 raise ValueError("Report contains duplicate model/seed combinations")
             rows = [row for run in runs for row in evaluation_rows(run, args.split, archive=False)]

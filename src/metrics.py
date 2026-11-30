@@ -13,6 +13,20 @@ def softmax(z):
     return e / e.sum(axis=1, keepdims=True)
 
 
+def disagreement_scores(out, has_text, has_image):
+    """Score annotation disagreement, routing hybrid scores by input availability."""
+    text, image = softmax(out["text"]), softmax(out["image"])
+    # Compute the sigmoid in float64 without overflow, even for extreme logits.
+    learned = np.exp(-np.logaddexp(0.0, out["agree"].astype(np.float64)))
+    labels = np.clip(1 - (text * image).sum(axis=1), 0, 1)
+    return {
+        "learned": learned,
+        "label_derived": labels,
+        "hybrid": np.where(np.asarray(has_text, bool) & np.asarray(has_image, bool), labels, learned),
+        "hard_argmax": (text.argmax(1) != image.argmax(1)).astype(float),
+    }
+
+
 def ece(probs, y, bins=15):
     """Expected calibration error of the top-class confidence."""
     conf, pred = probs.max(1), probs.argmax(1)

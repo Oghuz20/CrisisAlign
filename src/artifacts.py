@@ -95,6 +95,13 @@ def model_name(config):
     return name
 
 
+def report_model_name(config):
+    """Expose the weighting arm without changing existing run directory names."""
+    name = model_name(config)
+    arm = config.get("image_class_weighting")
+    return f"{name} [{arm}]" if arm else name
+
+
 def run_directory(config):
     name = f"{model_name(config)}_seed{config['seed']}"
     return RUN_ROOT / config["recipe"] / f"{name}-{identity(config)[:16]}"
@@ -159,7 +166,7 @@ def validate_checkpoint(run_dir, record):
     return path
 
 
-def validate_training(run_dir, expected=None, *, check_last=True):
+def validate_training(run_dir, expected=None, *, check_last=True, check_weights=True):
     manifest_path = run_dir / "config.json"
     if not manifest_path.is_file():
         raise FileNotFoundError(f"Missing completed training manifest {manifest_path}")
@@ -190,7 +197,11 @@ def validate_training(run_dir, expected=None, *, check_last=True):
         records["warning"] = "conflict_ap"
     for objective, metric in records.items():
         record = selection[objective]
-        validate_checkpoint(run_dir, record)
+        if (Path(record["file"]).name != record["file"] or not record["file"].endswith(".pt") or
+                not re.fullmatch(r"[0-9a-f]{64}", record["sha256"])):
+            raise ValueError(f"Invalid checkpoint identity in {run_dir}")
+        if check_weights:
+            validate_checkpoint(run_dir, record)
         if (type(record["epoch"]) is not int or
                 not 1 <= record["epoch"] <= selection["last"]["epoch"] <= config["epochs"] or
                 record["metric"] != metric):

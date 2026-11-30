@@ -6,6 +6,7 @@ from src.artifacts import (CONDITIONS, dataset_metadata, evaluation_complete, ev
                            identity, objectives, read_json, sha256, validate_checkpoint, validate_training,
                            write_json)
 from src.precision import autocast_dtype
+from src.config import CLASSES
 
 
 def evaluate_run(run_dir, split, objective, config, checkpoint, dataset, workers, revision=None):
@@ -40,7 +41,10 @@ def evaluate_run(run_dir, split, objective, config, checkpoint, dataset, workers
         temp = path.with_suffix(".tmp.npz")
         np.savez_compressed(temp, **outs, **{f"y_{k}": v for k, v in tgts.items()},
                             tweet_id=df["tweet_id"].to_numpy(dtype=str),
-                            image_id=df["image_id"].to_numpy(dtype=str))
+                            image_id=df["image_id"].to_numpy(dtype=str),
+                            has_text=df["has_text"].to_numpy(dtype=bool),
+                            has_image=df["has_image"].to_numpy(dtype=bool),
+                            class_order=np.asarray(CLASSES))
         temp.replace(path)
         predictions[condition] = sha256(path)
     metrics_path = directory / f"eval_{split}.json"
