@@ -1,0 +1,31 @@
+{
+  "split": "val",
+  "class_order": [
+    "affected_individuals",
+    "infrastructure_and_utility_damage",
+    "not_humanitarian",
+    "other_relevant_information",
+    "rescue_volunteering_or_donation_effort"
+  ],
+  "overlap_report": {
+    "path": "report/diagnostics/rare-image-42/analysis.json",
+    "sha256": "cce061e20b77f92c18267a07a75f7487cda9a7804979f1f0c4df3a1ec64543a3"
+  },
+  "numpy": "2.5.5",
+  "scikit_learn": "1.9.1",
+  "matplotlib": "3.11.2",
+  "scorer_sha256": {
+    "rescore.py": "78b7aa128afb2aa2f39162d08c1562eae4bc6965282ba3e60cc408da64fbd242",
+    "rescore_report.py": "59631f9fdeae112cfbd8780aad9fd2b69ab047da4e870e607fc54843b5b4009a",
+    "metrics.py": "7acfeed75af3b8645d54a1ccbbd8cc40e3defef4c17f49a777086ad4232025c9",
+    "artifacts.py": "2d5cd59754c7294600e52e66a0c4bcd6d05346d9c3f59f5984c0b267806b4f88"
+  },
+  "num_seeds": 1,
+  "review_budgets_percent": [
+    50,
+    60,
+    70
+  ],
+  "historical_independent_pair": null,
+  "gpu_summary_rows": 0
+}
