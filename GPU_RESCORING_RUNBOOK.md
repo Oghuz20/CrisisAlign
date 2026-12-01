@@ -46,7 +46,3 @@ python -B -m src.rescore --run-dir $control --run-dir $weighted --overlap-report
 The scorer checks each archive hash and the evaluation/checkpoint records, then validates class order, required arrays, unique pair IDs and aligned targets for each condition. The legacy archives obtain class order from the producing config fingerprint and availability from the recorded stress condition. New exports can explicitly store per-row flags and class order.
 
 For the feature branch, share the derived summary, scores, review-budget CSV, figures and report manifest under report/validation_rescore/strategy-c-gpu-seed42/. Keep raw datasets, processed split CSVs, training checkpoints, downloaded weights and environment folders out of Git. Share the hash-matched prediction archives via the team's approved artifact storage. Include their hashes and the exact run paths so the report can be regenerated.
-
-## Qısa təhvil mesajı
-
-Seed 42 üçün CUDA/BF16 control və capped-sqrt run-larının hər ikisində classification və warning checkpoint-lərinin mövcud validation NPZ fayllarını tapmaq lazımdır. Cəmi 20 faylın SHA-256 dəyərlərini evaluation_val.json ilə yoxla, sonra src.rescore ilə validation hesabatını yarat. Yeni təlim tələb olunmur. Checkpoint-ləri və dataset-i lokal saxla, hesabatı və manifesti komanda ilə paylaş. Fayl çatışmırsa və ya hash uyğun gəlmirsə, hansı fayl olduğunu qeyd et.

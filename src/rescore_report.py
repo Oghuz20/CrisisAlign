@@ -32,7 +32,7 @@ def table(headers, rows):
 
 
 def label(row):
-    return f"{row['model']} / {row['objective']} / seed {row['seed']}"
+    return f"{row['recipe']} {row['model']} / {row['objective']} / seed {row['seed']}"
 
 
 def plot(path, title, xlabel, ylabel, series, x_limits=(0, 1), *, step=False):

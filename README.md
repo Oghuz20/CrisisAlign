@@ -20,6 +20,13 @@ and [the archive-only reproduction and GPU handoff](GPU_RESCORING_RUNBOOK.md).
 The offline scorer reads validation predictions and publishes results under
 `report/validation_rescore/`. Class weighting remains opt-in.
 
+## Final model release
+
+Use [the final training runbook](FINAL_MODEL_TRAINING_RUNBOOK.md) for the
+submission model. It freezes one seed-42 CUDA v3 pair, uses clean validation to
+select a classification checkpoint, and exports a portable local package.
+The general reproduction commands below are for historical experiments.
+
 ## Setup
 ```bash
 python -m venv .venv

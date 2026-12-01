@@ -175,7 +175,8 @@ def main():
         if not (run_dir / "last.pt").is_file():
             raise SystemExit(f"No resumable checkpoint in {run_dir}. Use a new --tag.")
 
-    tokenizer = AutoTokenizer.from_pretrained(args.text_model)
+    text_revision = config.get("text_revision")
+    tokenizer = AutoTokenizer.from_pretrained(args.text_model, revision=text_revision)
     train_df = load_split("train", args.quick, args.seed)
     val_df = load_split("val", args.quick, args.seed)
     weighting = image_weighting(train_df["image_label"]) if config.get("image_class_weighting") else None
@@ -188,7 +189,8 @@ def main():
     val_dl = make_loader(val_df, args.model, tokenizer, args.batch_size * 2, False, args.workers)
 
     model = build_model(args.model, args.text_model, not args.no_pretrained,
-                        args.modality_dropout, args.encoder_dropout, args.fusion_dropout).to(device)
+                        args.modality_dropout, args.encoder_dropout, args.fusion_dropout,
+                        text_revision=text_revision).to(device)
     n_params = sum(q.numel() for q in model.parameters())
     opt = torch.optim.AdamW(param_groups(model, args.lr_text, args.lr_image, args.lr_head,
                                          args.weight_decay))
@@ -284,7 +286,7 @@ def main():
         "n_params": n_params, "dataset": dataset, "provenance": origin,
         "history_sha256": sha256(history_path),
         "pretrained": {
-            "text_revision": getattr(model.text_enc.bert.config, "_commit_hash", None)
+            "text_revision": (text_revision or getattr(model.text_enc.bert.config, "_commit_hash", None))
             if hasattr(model, "text_enc") else None,
             "image_weights": "MobileNet_V3_Large_Weights.IMAGENET1K_V2"
             if hasattr(model, "image_enc") and not args.no_pretrained else None,

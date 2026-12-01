@@ -2,14 +2,15 @@
 import argparse
 from pathlib import Path
 
-from src.artifacts import (CONDITIONS, dataset_metadata, evaluation_complete, evaluation_directory,
+from src.artifacts import (CONDITIONS, FINAL_EXPERIMENT_TAG, dataset_metadata, evaluation_complete, evaluation_directory,
                            identity, objectives, read_json, sha256, validate_checkpoint, validate_training,
                            write_json)
 from src.precision import autocast_dtype
 from src.config import CLASSES
 
 
-def evaluate_run(run_dir, split, objective, config, checkpoint, dataset, workers, revision=None):
+def evaluate_run(run_dir, split, objective, config, checkpoint, dataset, workers, revision=None, *,
+                 output_directory=None, model_and_tokenizer=None):
     import numpy as np
     import torch
     from transformers import AutoTokenizer
@@ -19,16 +20,19 @@ def evaluate_run(run_dir, split, objective, config, checkpoint, dataset, workers
     from src.models import build_model
     from src.train import make_loader, predict
 
-    directory = evaluation_directory(run_dir, objective)
+    directory = output_directory if output_directory is not None else evaluation_directory(run_dir, objective)
     directory.mkdir(exist_ok=True)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     dtype = autocast_dtype(device)
-    tokenizer = AutoTokenizer.from_pretrained(config["text_model"], revision=revision)
-    model = build_model(config["model"], config["text_model"], False, config["modality_dropout"],
-                        config["encoder_dropout"], config["fusion_dropout"], text_pretrained=False,
-                        text_revision=revision).to(device)
-    path = validate_checkpoint(run_dir, checkpoint)
-    model.load_state_dict(torch.load(path, map_location=device, weights_only=True))
+    if model_and_tokenizer is None:
+        tokenizer = AutoTokenizer.from_pretrained(config["text_model"], revision=revision)
+        model = build_model(config["model"], config["text_model"], False, config["modality_dropout"],
+                            config["encoder_dropout"], config["fusion_dropout"], text_pretrained=False,
+                            text_revision=revision).to(device)
+        path = validate_checkpoint(run_dir, checkpoint)
+        model.load_state_dict(torch.load(path, map_location=device, weights_only=True))
+    else:
+        model, tokenizer = model_and_tokenizer(device)
     base = load_split(split, config["quick"], config["seed"])
     predictions = {}
     results = {}
@@ -54,6 +58,7 @@ def evaluate_run(run_dir, split, objective, config, checkpoint, dataset, workers
         "metrics_sha256": sha256(metrics_path), "predictions": predictions,
         "device": str(device), "torch": str(torch.__version__), "cuda": torch.version.cuda,
         "autocast_dtype": str(dtype) if dtype is not None else None,
+        "evaluator_sha256": sha256(Path(__file__)),
     })
     print(f"Saved {objective} evaluation from epoch {checkpoint['epoch']} in {directory}")
 
@@ -68,6 +73,8 @@ def main(argv=None):
     try:
         manifest = validate_training(args.run_dir, check_last=False)
         config = manifest["training_config"]
+        if args.split == "test" and config.get("tag") == FINAL_EXPERIMENT_TAG:
+            raise ValueError("Use src.final_model test --confirm-frozen for final test evaluation")
         if args.split == "test" and config["quick"]:
             raise ValueError("Quick runs are for validation checks only")
         choices = objectives(config) if args.checkpoint == "all" else (args.checkpoint,)

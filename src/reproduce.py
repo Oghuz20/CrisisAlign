@@ -3,7 +3,7 @@ import argparse
 import subprocess
 import sys
 
-from src.artifacts import (SEEDS, dataset_metadata, evaluation_complete, evaluation_directory,
+from src.artifacts import (FINAL_EXPERIMENT_TAG, SEEDS, dataset_metadata, evaluation_complete, evaluation_directory,
                            run_directory, training_config, validate_training)
 from src.config import EXPERIMENT, ROOT
 
@@ -29,6 +29,8 @@ def main(argv=None):
     p.add_argument("--extra", nargs=argparse.REMAINDER, default=[],
                    help="training overrides, e.g. --extra --batch-size 16")
     a = p.parse_args(argv)
+    if a.tag == FINAL_EXPERIMENT_TAG:
+        p.error("Use src.final_model for the frozen final experiment")
     reserved = {"--model", "--modality-dropout", "--swap-aug", "--seed", "--recipe", "--tag", "--quick"}
     if any(arg.split("=")[0] in reserved for arg in a.extra):
         p.error("Use the matrix and launcher options to set model, recipe, seed, tag or quick mode")

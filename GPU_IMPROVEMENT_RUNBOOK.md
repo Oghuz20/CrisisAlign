@@ -227,15 +227,3 @@ arm and checkpoint with Git SHA, GPU and precision, recipe and changed factor, e
 time, both winning epochs, AP/F1/precision/recall/AUROC, text and image macro-F1, unequal-label
 macro-F1s, critical image precision and recall with support, swap results, paired control
 delta, and any errors or incomplete runs.
-
-## Azərbaycanca göndəriləcək mesaj
-
-Salam! Seed-42 nəticəsində warning checkpoint-in AP-si bir az artdı, amma
-`affected_individuals` şəkillərinin recall-u 35/87-dən 24/87-yə düşdü. Buna görə
-yalnız şəkil loss-u üçün yüngül class weighting sınayırıq. `fix/overfitting-analysis`
-branch-in son versiyasını götür və `GPU_IMPROVEMENT_RUNBOOK.md` faylındakı
-“Seed 42 only” əmrlərini işə sal. Birinci run adi v2 fusion, ikinci run
-`--image-class-weighting capped-sqrt` variantıdır. Hər ikisini eyni GPU-da işlət.
-Hər iki checkpoint-in validation nəticələrini və müqayisə hesabatını göndər.
-Checkpoint-ləri özündə saxla. Test split-i işə salma, əvvəlki nəticələri dəyişmə
-və 43/44 seed-lərinə keçməzdən əvvəl pilotu birlikdə yoxlayaq.

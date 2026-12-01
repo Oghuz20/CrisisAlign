@@ -29,7 +29,8 @@ class TextEncoder(nn.Module):
                     "hidden_dropout_prob", "attention_probs_dropout_prob"):  # BERT-style
             if dropout is not None and hasattr(cfg, key):
                 setattr(cfg, key, dropout)
-        self.bert = AutoModel.from_pretrained(name, config=cfg) if pretrained else AutoModel.from_config(cfg)
+        self.bert = (AutoModel.from_pretrained(name, config=cfg, revision=revision)
+                     if pretrained else AutoModel.from_config(cfg))
         self.dim = self.bert.config.hidden_size if hasattr(self.bert.config, "hidden_size") \
             else self.bert.config.dim
 

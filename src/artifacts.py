@@ -15,6 +15,7 @@ from src.config import (CLASSES, ENCODER_DROPOUT, EXPERIMENT, FUSION_DROPOUT, PR
 CONDITIONS = ("clean", "text_missing", "image_missing", "text_swapped", "image_swapped")
 SEEDS = (42, 43, 44)
 RUN_ROOT = ROOT / "runs" / "disagreement"
+FINAL_EXPERIMENT_TAG = "final-track2-dec2026"
 RECIPES = {
     "v2": {"encoder_dropout": None, "fusion_dropout": 0.0, "weight_decay": 0.01},
     "v3": {"encoder_dropout": ENCODER_DROPOUT, "fusion_dropout": FUSION_DROPOUT, "weight_decay": 0.05},
@@ -41,6 +42,7 @@ def training_config(argv=None):
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--workers", type=int, default=2)
     p.add_argument("--text-model", default=TEXT_MODEL)
+    p.add_argument("--text-revision", help="pin the tokenizer, text config and pretrained text weights")
     p.add_argument("--no-pretrained", action="store_true", help="random image weights (debug only)")
     p.add_argument("--device", default="auto")
     p.add_argument("--quick", action="store_true")
@@ -55,6 +57,8 @@ def training_config(argv=None):
             p.error(f"{name} must be between 0 and 1")
     run = vars(args).copy()
     run.pop("resume")
+    if args.text_revision is None:
+        run.pop("text_revision")
     if args.image_class_weighting is None:
         run.pop("image_class_weighting")  # preserve baseline fingerprints and manifests
     elif args.model == "text":

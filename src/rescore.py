@@ -118,6 +118,17 @@ def classification(logits, truth):
             "critical_tp": hits, "critical_support": support}
 
 
+def score_arrays(arrays, flags, mask):
+    """Score a fixed set of rows with all warning methods and classifier metrics."""
+    positive = arrays["y_agree"][mask] == 0
+    row_ids = [(t, i) for t, i in zip(arrays["tweet_id"][mask], arrays["image_id"][mask])]
+    heads = {f"{head}_{key}": value for head in ("text", "image")
+             for key, value in classification(arrays[head][mask], arrays[f"y_{head}_label"][mask]).items()}
+    for method, score in disagreement_scores(arrays, *flags).items():
+        metrics, curve = rank_metrics(score[mask], positive, row_ids)
+        yield {"method": method, "rows": len(row_ids), **heads, **metrics}, curve
+
+
 def evaluation_metadata(run, manifest, objective):
     directory = evaluation_directory(run, objective)
     record = manifest["checkpoints"][objective]
@@ -205,7 +216,6 @@ def rescore_runs(runs, checkpoint, diagnostic_path):
                 if references.setdefault(key, paired) != paired:
                     raise ValueError(f"Validation row IDs, targets or availability do not align: {path}")
                 ids = list(targets)
-                scores = disagreement_scores(arrays, *flags)
                 subsets = {"full": np.ones(len(ids), bool)}
                 if condition == "clean" and diagnostic:
                     if not overlap or not overlap <= targets.keys():
@@ -214,19 +224,14 @@ def rescore_runs(runs, checkpoint, diagnostic_path):
                 for subset, mask in subsets.items():
                     if not mask.any():
                         raise ValueError(f"No rows in {subset}")
-                    positive = arrays["y_agree"][mask] == 0
-                    row_ids = [key for key, keep in zip(ids, mask) if keep]
-                    heads = {f"{head}_{key}": value for head in ("text", "image")
-                             for key, value in classification(arrays[head][mask],
-                                                               arrays[f"y_{head}_label"][mask]).items()}
-                    for method, score in scores.items():
-                        metrics, curve = rank_metrics(score[mask], positive, row_ids)
+                    for scores, curve in score_arrays(arrays, flags, mask):
                         rows.append({**provenance, "condition": condition, "subset": subset,
-                                     "method": method, "rows": len(row_ids), **heads, **metrics,
+                                     **scores,
                                      "prediction_path": relative(path),
                                      "prediction_sha256": meta["predictions"][condition],
                                      "availability": "archive flags" if "has_text" in arrays else "legacy condition"})
-                        if condition == "clean" and subset == "full" and method in ("learned", "label_derived"):
+                        if (condition == "clean" and subset == "full" and
+                                scores["method"] in ("learned", "label_derived")):
                             curves.append((rows[-1], curve))
     return rows, curves
 
