@@ -5,7 +5,8 @@ All models return a dict of logits:
     image  (B, 5)  humanitarian class of the image
     agree  (B,)    1 = caption and image tell the same story (multimodal only)
 
-Late fusion: each modality is encoded separately (DistilBERT, MobileNetV3),
+Late fusion: each modality is encoded separately (v1-v4: DistilBERT and MobileNetV3;
+v5: BERTweet and the CLIP ViT-B/16 vision encoder),
 projected to 256 dims, and the two vectors are concatenated. A missing
 modality (has_text / has_image = 0, or modality dropout during training) is
 zeroed and replaced by a learned "missing" vector, so the model knows it is absent.
@@ -13,9 +14,10 @@ zeroed and replaced by a learned "missing" vector, so the model knows it is abse
 import torch
 import torch.nn as nn
 from torchvision.models import MobileNet_V3_Large_Weights, mobilenet_v3_large
-from transformers import AutoConfig, AutoModel
+from transformers import AutoConfig, AutoModel, CLIPVisionConfig, CLIPVisionModel
 
-from src.config import CLASSES, ENCODER_DROPOUT, FUSION_DROPOUT
+from src.config import CLASSES, CLIP_DROPOUT, ENCODER_DROPOUT, FUSION_DROPOUT, IMAGE_MODEL
+from src.data import is_clip
 
 N_CLASSES = len(CLASSES)
 
@@ -38,14 +40,29 @@ class TextEncoder(nn.Module):
 
 
 class ImageEncoder(nn.Module):
-    def __init__(self, pretrained=True, dropout=FUSION_DROPOUT):
+    """MobileNetV3-Large (v1-v4) or the CLIP vision transformer (v5)."""
+
+    def __init__(self, pretrained=True, dropout=FUSION_DROPOUT, name=IMAGE_MODEL):
         super().__init__()
-        net = mobilenet_v3_large(weights=MobileNet_V3_Large_Weights.IMAGENET1K_V2 if pretrained else None)
-        self.features, self.pool = net.features, net.avgpool
-        self.proj = nn.Sequential(*net.classifier[:2], nn.Dropout(dropout))  # 960 -> 1280, Hardswish
-        self.dim = 1280
+        self.clip = is_clip(name)
+        if self.clip:
+            if pretrained:
+                cfg = CLIPVisionConfig.from_pretrained(name)
+                cfg.dropout = cfg.attention_dropout = CLIP_DROPOUT
+                self.net = CLIPVisionModel.from_pretrained(name, config=cfg)
+            else:                                  # random weights, offline (tests only)
+                self.net = CLIPVisionModel(CLIPVisionConfig(patch_size=16))
+            self.dim = self.net.config.hidden_size
+            self.proj = nn.Dropout(dropout)
+        else:
+            net = mobilenet_v3_large(weights=MobileNet_V3_Large_Weights.IMAGENET1K_V2 if pretrained else None)
+            self.features, self.pool = net.features, net.avgpool
+            self.proj = nn.Sequential(*net.classifier[:2], nn.Dropout(dropout))  # 960 -> 1280, Hardswish
+            self.dim = 1280
 
     def forward(self, image):
+        if self.clip:                              # pooled [CLS] token after the final layer norm
+            return self.proj(self.net(pixel_values=image).pooler_output)
         return self.proj(torch.flatten(self.pool(self.features(image)), 1))
 
 
@@ -64,9 +81,9 @@ class TextOnly(nn.Module):
 
 
 class ImageOnly(nn.Module):
-    def __init__(self, pretrained=True, **_):
+    def __init__(self, pretrained=True, image_model=IMAGE_MODEL, **_):
         super().__init__()
-        self.image_enc = ImageEncoder(pretrained)
+        self.image_enc = ImageEncoder(pretrained, name=image_model)
         self.image_head = head(self.image_enc.dim, N_CLASSES)
 
     def forward(self, b):
@@ -74,9 +91,11 @@ class ImageOnly(nn.Module):
 
 
 class LateFusion(nn.Module):
-    def __init__(self, text_model, pretrained=True, proj_dim=256, modality_dropout=0.0):
+    def __init__(self, text_model, pretrained=True, proj_dim=256, modality_dropout=0.0,
+                 image_model=IMAGE_MODEL):
         super().__init__()
-        self.text_enc, self.image_enc = TextEncoder(text_model), ImageEncoder(pretrained)
+        self.text_enc = TextEncoder(text_model)
+        self.image_enc = ImageEncoder(pretrained, name=image_model)
         self.text_proj = nn.Sequential(nn.Linear(self.text_enc.dim, proj_dim), nn.GELU(),
                                        nn.Dropout(FUSION_DROPOUT))
         self.image_proj = nn.Sequential(nn.Linear(self.image_enc.dim, proj_dim), nn.GELU(),
@@ -109,13 +128,14 @@ class LateFusion(nn.Module):
                 "agree": self.agree_head(z).squeeze(1)}
 
 
-def build_model(kind, text_model, pretrained=True, modality_dropout=0.0):
+def build_model(kind, text_model, pretrained=True, modality_dropout=0.0, image_model=IMAGE_MODEL):
     if kind == "text":
         return TextOnly(text_model=text_model)
     if kind == "image":
-        return ImageOnly(pretrained=pretrained)
+        return ImageOnly(pretrained=pretrained, image_model=image_model)
     if kind == "multimodal":
-        return LateFusion(text_model, pretrained, modality_dropout=modality_dropout)
+        return LateFusion(text_model, pretrained, modality_dropout=modality_dropout,
+                          image_model=image_model)
     raise ValueError(kind)
 
 

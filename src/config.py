@@ -16,7 +16,10 @@ PROCESSED_DIR = ROOT / "data" / "processed"
 #     + train copies of validation/test images removed (prepare_data)
 #     + warning scores from the label heads and the post-level decision (metrics.py)
 #                                    -> runs/v4/,       report/figures/v4/
-EXPERIMENT = "v4"
+# v5: v4 + stronger pretrained encoders: BERTweet (trained on tweets) for the caption and the
+#     CLIP ViT-B/16 vision encoder for the image (MobileNetV3 and DistilBERT in v1-v4)
+#                                    -> runs/v5/,       report/figures/v5/
+EXPERIMENT = "v5"
 ENCODER_DROPOUT = 0.2     # DistilBERT dropout and attention dropout (default 0.1)
 FUSION_DROPOUT = 0.2      # dropout after each modality projection and before the image head
 # Image-label loss weights: sqrt(mean class count / class count), clipped to [0.75, 1.5].
@@ -50,6 +53,8 @@ CRITICAL_CLASS = "affected_individuals"          # missing these posts is the co
 NOT_RELEVANT_CLASS = "not_humanitarian"
 GENERAL_CLASS = "other_relevant_information"     # catch-all: yields to a specific class
 
-TEXT_MODEL = "distilbert-base-uncased"
+TEXT_MODEL = "vinai/bertweet-base"              # v1-v4: "distilbert-base-uncased"
+IMAGE_MODEL = "openai/clip-vit-base-patch16"     # v1-v4: "mobilenet_v3_large"
+CLIP_DROPOUT = 0.1        # dropout inside the CLIP vision transformer (CLIP default 0.0)
 IMAGE_SIZE = 224
 MAX_TEXT_LEN = 64

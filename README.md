@@ -51,14 +51,27 @@ Text and image labels come from `files_individual_events/*.tsv`; 8 categories ar
   against a specific class -> the specific class; two different specific classes -> **ask a
   person**. Reported with the share of posts asked, how well asking hits the truly ambiguous
   posts, and the accuracy of the automatic decisions.
+- **v4 + ensemble and critical alert** (`src/ensemble.py`, no training): the three seeds of each
+  model are combined by averaging their probabilities, and a critical alert flags a post when
+  max(P_text, P_image) of `affected_individuals` reaches a threshold chosen on validation for
+  80% or 90% recall. On v4 test (modality dropout model): image macro-F1 0.710 -> 0.720, text
+  0.682 -> 0.689, warning AUROC 0.826 -> 0.831; critical posts found 62% (argmax) -> 78% / 88%
+  with precision 0.69 -> 0.54 / 0.38. Swap tests are not combined (their partners differ by seed).
+- **v5** (`runs/v5/`, `report/figures/v5/`): v4 with stronger pre-trained encoders. Caption:
+  BERTweet (`vinai/bertweet-base`, RoBERTa pre-trained on English tweets; URL / @user mapped to
+  its HTTPURL / @USER tokens). Image: the CLIP ViT-B/16 vision encoder
+  (`openai/clip-vit-base-patch16`, CLIP colour normalisation, internal dropout 0.1, learning rate
+  1e-5). ~220 M parameters for the multimodal model (v4: 71 M). Everything else as in v4.
+  Older runs keep their encoders: `config.json` records `text_model` and `image_model`.
 
 ## Reproduce
 ```bash
 python -m src.reproduce --quick        # ~10-minute check that every step runs (CPU)
-python -m src.reproduce                # all v4 runs (5 models x 3 seeds), evaluated on validation; GPU recommended
-python -m src.reproduce --split test   # final test numbers, once
+python -m src.reproduce                # all v5 runs (5 models x 3 seeds), evaluated on validation; GPU needed
+python -m src.reproduce --split test   # final test numbers, once (also runs src.ensemble)
+python -m src.ensemble                 # ensemble + critical alert alone, from saved predictions (--experiment v4 for v4)
 ```
-Tables: `runs/v4/summary_<split>.md`. Figures: `report/figures/v4/`.
+Tables: `runs/v5/summary_<split>.md`, `runs/v5/ensemble/summary_test.md`. Figures: `report/figures/v5/`.
 
 ## Code
 | File | Step |

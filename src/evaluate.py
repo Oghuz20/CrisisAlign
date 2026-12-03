@@ -27,15 +27,16 @@ def evaluate_run(run, split, conditions=CONDITIONS, workers=2):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     amp = device.type == "cuda"
     tokenizer = AutoTokenizer.from_pretrained(cfg["text_model"])
+    image_model = cfg.get("image_model", "mobilenet_v3_large")   # runs before v5 have no key
     model = build_model(cfg["model"], cfg["text_model"], not cfg["no_pretrained"],
-                        cfg["modality_dropout"]).to(device)
+                        cfg["modality_dropout"], image_model).to(device)
     model.load_state_dict(torch.load(run_dir / "best.pt", map_location=device))
     base = load_split(split, cfg["quick"], cfg["seed"])
 
     results = {}
     for cond in conditions:
         df = apply_condition(base, cond, seed=cfg["seed"])
-        loader = make_loader(df, cfg["model"], tokenizer, 64, False, workers)
+        loader = make_loader(df, cfg["model"], tokenizer, 64, False, workers, image_model=image_model)
         outs, tgts, _ = predict(model, loader, device, amp)
         results[cond] = evaluate_outputs(outs, tgts, cond)
         np.savez_compressed(run_dir / f"pred_{split}_{cond}.npz", **outs,

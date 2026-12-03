@@ -10,6 +10,7 @@ Steps (finished steps are skipped; --force reruns them):
     2. train text / image / multimodal / + modality dropout 0.3 / + swap augmentation 0.25, seeds 42-44
     3. evaluate every run under all stress-test conditions
     4. report
+    5. (test only) seed ensemble and critical alert: src.ensemble
 """
 import argparse
 import subprocess
@@ -59,7 +60,11 @@ def main():
             step(f"3. Evaluate {run} on {a.split}", "src.evaluate", ["--run", run, "--split", a.split],
                  done=RUNS_DIR / run / f"eval_{a.split}.json", force=a.force)
     step("4. Report", "src.report", ["--split", a.split, *q], force=True)
-    print("\nDone. Tables: runs/v3/summary_*.md | figures: report/figures/v3/")
+    if a.split == "test" and not a.quick:
+        # seed ensemble + critical alert (needs validation and test predictions of every seed)
+        step("5. Ensemble and critical alert", "src.ensemble", force=True)
+    print(f"\nDone. Tables: {RUNS_DIR.relative_to(ROOT).as_posix()}/summary_*.md, "
+          f"{RUNS_DIR.relative_to(ROOT).as_posix()}/ensemble/summary_test.md")
 
 
 if __name__ == "__main__":

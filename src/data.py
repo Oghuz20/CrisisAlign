@@ -8,6 +8,8 @@ Conditions (applied at evaluation time; "clean" is the normal input):
                    (a misleading caption; targets follow the new caption)
     image_swapped  image taken from another post with a DIFFERENT image label
 """
+import re
+
 import numpy as np
 import pandas as pd
 import torch
@@ -15,11 +17,16 @@ from PIL import Image
 from torch.utils.data import Dataset
 from torchvision import transforms
 
-from src.config import CLASSES, IMAGE_SIZE, PROCESSED_DIR, RAW_DIR
+from src.config import CLASSES, IMAGE_MODEL, IMAGE_SIZE, PROCESSED_DIR, RAW_DIR
 
 CONDITIONS = ("clean", "text_missing", "image_missing", "text_swapped", "image_swapped")
 LABEL_ID = {c: i for i, c in enumerate(CLASSES)}
-MEAN, STD = (0.485, 0.456, 0.406), (0.229, 0.224, 0.225)
+MEAN, STD = (0.485, 0.456, 0.406), (0.229, 0.224, 0.225)                   # ImageNet (MobileNet)
+CLIP_MEAN, CLIP_STD = (0.48145466, 0.4578275, 0.40821073), (0.26862954, 0.26130258, 0.27577711)
+
+
+def is_clip(image_model):
+    return "clip" in str(image_model).lower()
 
 
 def load_split(name, quick=False, seed=0):
@@ -34,16 +41,18 @@ def load_split(name, quick=False, seed=0):
     return df
 
 
-def image_transform(train):
+def image_transform(train, image_model=IMAGE_MODEL):
+    """Augmentation for training; resize + centre crop otherwise. CLIP has its own colour statistics."""
+    mean, std = (CLIP_MEAN, CLIP_STD) if is_clip(image_model) else (MEAN, STD)
     if train:
         return transforms.Compose([
             transforms.RandomResizedCrop(IMAGE_SIZE, scale=(0.7, 1.0)),
             transforms.RandomHorizontalFlip(),
             transforms.ColorJitter(0.2, 0.2, 0.2),
-            transforms.ToTensor(), transforms.Normalize(MEAN, STD)])
+            transforms.ToTensor(), transforms.Normalize(mean, std)])
     return transforms.Compose([
         transforms.Resize(int(IMAGE_SIZE * 1.14)), transforms.CenterCrop(IMAGE_SIZE),
-        transforms.ToTensor(), transforms.Normalize(MEAN, STD)])
+        transforms.ToTensor(), transforms.Normalize(mean, std)])
 
 
 def apply_condition(df, condition, seed=0):
@@ -71,11 +80,11 @@ def apply_condition(df, condition, seed=0):
 
 
 class CrisisDataset(Dataset):
-    def __init__(self, df, train=False, use_text=True, use_image=True):
+    def __init__(self, df, train=False, use_text=True, use_image=True, image_model=IMAGE_MODEL):
         self.df = df.reset_index(drop=True)
         if "has_text" not in self.df:
             self.df["has_text"], self.df["has_image"] = 1, 1
-        self.tf = image_transform(train)
+        self.tf = image_transform(train, image_model)
         self.use_text, self.use_image = use_text, use_image
 
     def __len__(self):
@@ -100,13 +109,24 @@ class CrisisDataset(Dataset):
 
 
 class Collator:
-    """Tokenises a batch of captions in one call (fast tokenizer)."""
+    """Tokenises a batch of captions in one call.
+
+    BERTweet was pre-trained with URLs written as HTTPURL and user mentions as @USER;
+    prepare_data writes them as URL and @user, so they are mapped for that tokenizer.
+    """
 
     def __init__(self, tokenizer, max_len):
         self.tok, self.max_len = tokenizer, max_len
+        self.bertweet = "bertweet" in str(getattr(tokenizer, "name_or_path", "")).lower()
+
+    def _text(self, s):
+        if self.bertweet:
+            s = re.sub(r"\bURL\b", "HTTPURL", s)
+            s = re.sub(r"@user\b", "@USER", s)
+        return s
 
     def __call__(self, items):
-        enc = self.tok([it["text"] for it in items], padding=True, truncation=True,
+        enc = self.tok([self._text(it["text"]) for it in items], padding=True, truncation=True,
                        max_length=self.max_len, return_tensors="pt")
         batch = {"input_ids": enc["input_ids"], "attention_mask": enc["attention_mask"],
                  "image": torch.stack([it["image"] for it in items])}

@@ -35,7 +35,7 @@ from torch.utils.data import DataLoader
 from transformers import AutoTokenizer, get_linear_schedule_with_warmup
 
 from src.config import (CLASS_WEIGHT_RANGE, CLASSES, IMAGE_CLASS_WEIGHTS, MAX_TEXT_LEN,
-                        RUNS_DIR, TEXT_MODEL)
+                        IMAGE_MODEL, RUNS_DIR, TEXT_MODEL)
 from src.data import Collator, CrisisDataset, load_split
 from src.metrics import evaluate_outputs
 from src.models import build_model, param_groups
@@ -122,9 +122,10 @@ def selection_score(res):
     return float(np.mean(heads))
 
 
-def make_loader(df, model_kind, tokenizer, batch_size, train, workers, generator=None):
+def make_loader(df, model_kind, tokenizer, batch_size, train, workers, generator=None,
+                image_model=IMAGE_MODEL):
     ds = CrisisDataset(df, train=train, use_text=model_kind != "image",
-                       use_image=model_kind != "text")
+                       use_image=model_kind != "text", image_model=image_model)
     return DataLoader(ds, batch_size=batch_size, shuffle=train, num_workers=workers,
                       collate_fn=Collator(tokenizer, MAX_TEXT_LEN), generator=generator,
                       pin_memory=torch.cuda.is_available(), persistent_workers=workers > 0)
@@ -166,13 +167,16 @@ def main():
     p.add_argument("--epochs", type=int, default=5)
     p.add_argument("--batch-size", type=int, default=32)
     p.add_argument("--lr-text", type=float, default=2e-5)
-    p.add_argument("--lr-image", type=float, default=1e-4)
+    p.add_argument("--lr-image", type=float, default=None,
+                   help="default 1e-5 for CLIP, 1e-4 for MobileNetV3")
     p.add_argument("--lr-head", type=float, default=1e-3)
     p.add_argument("--weight-decay", type=float, default=0.05)
     p.add_argument("--patience", type=int, default=2)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--workers", type=int, default=2)
     p.add_argument("--text-model", default=TEXT_MODEL)
+    p.add_argument("--image-model", default=IMAGE_MODEL,
+                   help='CLIP vision model name, or "mobilenet_v3_large"')
     p.add_argument("--no-pretrained", action="store_true", help="random image weights (debug only)")
     p.add_argument("--device", default="auto")
     p.add_argument("--quick", action="store_true", help="small subset, 2 epochs: pipeline check")
@@ -180,6 +184,8 @@ def main():
     args = p.parse_args()
     if args.quick:
         args.epochs = min(args.epochs, 2)
+    if args.lr_image is None:          # a pre-trained vision transformer needs a smaller step
+        args.lr_image = 1e-5 if "clip" in args.image_model.lower() else 1e-4
 
     set_seed(args.seed)
     device = torch.device(("cuda" if torch.cuda.is_available() else "cpu")
@@ -197,8 +203,10 @@ def main():
     train_df = load_split("train", args.quick, args.seed)
     val_df = load_split("val", args.quick, args.seed)
     gen = torch.Generator().manual_seed(args.seed)
-    train_dl = make_loader(train_df, args.model, tokenizer, args.batch_size, True, args.workers, gen)
-    val_dl = make_loader(val_df, args.model, tokenizer, args.batch_size * 2, False, args.workers)
+    train_dl = make_loader(train_df, args.model, tokenizer, args.batch_size, True, args.workers, gen,
+                           args.image_model)
+    val_dl = make_loader(val_df, args.model, tokenizer, args.batch_size * 2, False, args.workers,
+                         image_model=args.image_model)
 
     weights, image_weight = None, None
     if args.model != "text" and IMAGE_CLASS_WEIGHTS and not args.no_class_weights:
@@ -208,7 +216,7 @@ def main():
         print("Image-label class weights: " + ", ".join(f"{c} {w:g}" for c, w in weights.items()))
 
     model = build_model(args.model, args.text_model, not args.no_pretrained,
-                        args.modality_dropout).to(device)
+                        args.modality_dropout, args.image_model).to(device)
     n_params = sum(q.numel() for q in model.parameters())
     opt = torch.optim.AdamW(param_groups(model, args.lr_text, args.lr_image, args.lr_head,
                                          args.weight_decay))
