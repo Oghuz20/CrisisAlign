@@ -1,0 +1,32 @@
+{
+  "model": "image",
+  "modality_dropout": 0.0,
+  "swap_aug": 0.0,
+  "label_smoothing": 0.1,
+  "no_class_weights": false,
+  "epochs": 5,
+  "batch_size": 32,
+  "lr_text": 2e-05,
+  "lr_image": 1e-05,
+  "lr_head": 0.001,
+  "weight_decay": 0.05,
+  "patience": 2,
+  "seed": 44,
+  "workers": 6,
+  "text_model": "vinai/bertweet-base",
+  "image_model": "openai/clip-vit-base-patch16",
+  "no_pretrained": false,
+  "device": "auto",
+  "quick": false,
+  "resume": false,
+  "n_params": 85803269,
+  "image_class_weights": {
+    "affected_individuals": 1.5,
+    "infrastructure_and_utility_damage": 0.9539,
+    "not_humanitarian": 0.75,
+    "other_relevant_information": 1.2096,
+    "rescue_volunteering_or_donation_effort": 1.2675
+  },
+  "best_val_macro_f1": 0.757346426968665,
+  "best_epoch": 5
+}
