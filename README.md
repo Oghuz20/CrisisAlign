@@ -1,5 +1,11 @@
 # When Images and Text Disagree: Disaster Tweets (DLE-AI-202 Final Project, Track 2)
 
+## Controlled v5 routing experiment
+
+Use the [v5 image-head routing runbook](V5_IMAGE_HEAD_ROUTING_RUNBOOK.md) to
+run the matched control and treatment from official train/dev data. The
+historical commands below describe the original v1–v5 results.
+
 Multimodal classification of disaster tweets (CrisisMMD v2.0). One late-fusion
 model (DistilBERT + MobileNetV3) predicts three things for every tweet-image pair:
 

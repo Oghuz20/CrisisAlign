@@ -55,12 +55,14 @@ def image_transform(train, image_model=IMAGE_MODEL):
         transforms.ToTensor(), transforms.Normalize(mean, std)])
 
 
-def apply_condition(df, condition, seed=0):
+def apply_condition(df, condition, seed=0, *, record_donors=False):
     """Return a copy of df with the stress-test condition applied (and targets updated)."""
     if condition not in CONDITIONS:
         raise ValueError(f"unknown condition {condition}")
     df = df.copy()
     df["has_text"], df["has_image"] = 1, 1
+    if record_donors:
+        df["donor_tweet_id"], df["donor_image_id"] = "", ""
     rng = np.random.default_rng(seed)
     if condition == "text_missing":
         df["text"], df["has_text"] = "", 0
@@ -74,18 +76,21 @@ def apply_condition(df, condition, seed=0):
         for i, lab in enumerate(labels):                  # donor with a different label
             pool = np.flatnonzero(labels != lab)
             donor[i] = rng.choice(pool)
+        if record_donors:
+            df[["donor_tweet_id", "donor_image_id"]] = df.iloc[donor][["tweet_id", "image_id"]].to_numpy()
         df[cols] = df[cols].to_numpy()[donor]
     df["agree"] = (df["text_label"] == df["image_label"]).astype(int)
     return df.reset_index(drop=True)
 
 
 class CrisisDataset(Dataset):
-    def __init__(self, df, train=False, use_text=True, use_image=True, image_model=IMAGE_MODEL):
+    def __init__(self, df, train=False, use_text=True, use_image=True, image_model=IMAGE_MODEL, raw_dir=RAW_DIR):
         self.df = df.reset_index(drop=True)
         if "has_text" not in self.df:
             self.df["has_text"], self.df["has_image"] = 1, 1
         self.tf = image_transform(train, image_model)
         self.use_text, self.use_image = use_text, use_image
+        self.raw_dir = raw_dir
 
     def __len__(self):
         return len(self.df)
@@ -93,7 +98,7 @@ class CrisisDataset(Dataset):
     def __getitem__(self, i):
         r = self.df.iloc[i]
         if self.use_image and r["has_image"]:
-            with Image.open(RAW_DIR / r["image_path"]) as im:
+            with Image.open(self.raw_dir / r["image_path"]) as im:
                 image = self.tf(im.convert("RGB"))
         else:
             image = torch.zeros(3, IMAGE_SIZE, IMAGE_SIZE)   # = the mean image after normalisation

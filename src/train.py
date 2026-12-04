@@ -71,27 +71,35 @@ def class_weights(labels):
     return dict(zip(CLASSES, w.round(4).tolist()))
 
 
-def compute_loss(out, b, smoothing=0.0, image_weight=None):
-    loss = 0.0
+def loss_components(out, b, smoothing=0.0, image_weight=None):
+    losses = {}
     if "text" in out:
-        loss = loss + F.cross_entropy(out["text"].float(), b["text_label"], label_smoothing=smoothing)
+        losses["text"] = F.cross_entropy(out["text"].float(), b["text_label"], label_smoothing=smoothing)
     if "image" in out:
-        loss = loss + F.cross_entropy(out["image"].float(), b["image_label"], weight=image_weight,
+        losses["image"] = F.cross_entropy(out["image"].float(), b["image_label"], weight=image_weight,
                                       label_smoothing=smoothing)
     if "agree" in out:
-        loss = loss + AGREE_WEIGHT * F.binary_cross_entropy_with_logits(out["agree"].float(), b["agree"])
-    return loss
+        losses["agree"] = AGREE_WEIGHT * F.binary_cross_entropy_with_logits(out["agree"].float(), b["agree"])
+    return losses
+
+
+def compute_loss(out, b, smoothing=0.0, image_weight=None):
+    return sum(loss_components(out, b, smoothing, image_weight).values())
 
 
 @torch.no_grad()
-def predict(model, loader, device, amp):
+def predict(model, loader, device, amp, *, components=None):
     model.eval()
     outs, tgts, total, n = {}, {}, 0.0, 0
     for b in loader:
         b = to_device(b, device)
         with torch.autocast(device.type, dtype=torch.bfloat16, enabled=amp):
             out = model(b)
-        total += compute_loss(out, b).item() * len(b["agree"])
+        losses = loss_components(out, b)
+        total += sum(losses.values()).item() * len(b["agree"])
+        if components is not None:
+            for name, loss in losses.items():
+                components[name] = components.get(name, 0.0) + loss.item() * len(b["agree"])
         n += len(b["agree"])
         for k, v in out.items():
             outs.setdefault(k, []).append(v.float().cpu().numpy())
@@ -99,6 +107,8 @@ def predict(model, loader, device, amp):
             tgts.setdefault(k, []).append(b[k].cpu().numpy())
     outs = {k: np.concatenate(v) for k, v in outs.items()}
     tgts = {k: np.concatenate(v) for k, v in tgts.items()}
+    if components is not None:
+        components.update({name: loss / n for name, loss in components.items()})
     return outs, tgts, total / n
 
 
@@ -123,9 +133,10 @@ def selection_score(res):
 
 
 def make_loader(df, model_kind, tokenizer, batch_size, train, workers, generator=None,
-                image_model=IMAGE_MODEL):
+                image_model=IMAGE_MODEL, raw_dir=None):
     ds = CrisisDataset(df, train=train, use_text=model_kind != "image",
-                       use_image=model_kind != "text", image_model=image_model)
+                       use_image=model_kind != "text", image_model=image_model,
+                       **({"raw_dir": raw_dir} if raw_dir is not None else {}))
     return DataLoader(ds, batch_size=batch_size, shuffle=train, num_workers=workers,
                       collate_fn=Collator(tokenizer, MAX_TEXT_LEN), generator=generator,
                       pin_memory=torch.cuda.is_available(), persistent_workers=workers > 0)

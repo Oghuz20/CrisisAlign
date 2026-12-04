@@ -90,10 +90,16 @@ class ImageOnly(nn.Module):
         return {"image": self.image_head(self.image_enc(b["image"]))}
 
 
+IMAGE_HEAD_ROUTINGS = ("fused", "image_first")
+
+
 class LateFusion(nn.Module):
     def __init__(self, text_model, pretrained=True, proj_dim=256, modality_dropout=0.0,
-                 image_model=IMAGE_MODEL):
+                 image_model=IMAGE_MODEL, image_head_routing="fused"):
         super().__init__()
+        if image_head_routing not in IMAGE_HEAD_ROUTINGS:
+            raise ValueError(f"Unknown image head routing: {image_head_routing}")
+        self.image_head_routing = image_head_routing
         self.text_enc = TextEncoder(text_model)
         self.image_enc = ImageEncoder(pretrained, name=image_model)
         self.text_proj = nn.Sequential(nn.Linear(self.text_enc.dim, proj_dim), nn.GELU(),
@@ -124,18 +130,23 @@ class LateFusion(nn.Module):
         t = mt * t + (1 - mt) * self.missing_text
         v = mv * v + (1 - mv) * self.missing_image
         z = torch.cat([t, v], dim=1)
-        return {"text": self.text_head(z), "image": self.image_head(z),
+        image_z = z
+        if self.image_head_routing == "image_first":
+            # Use the effective mask after synthetic dropout and its both-missing repair.
+            image_z = torch.cat([torch.where(mv.bool(), torch.zeros_like(t), t), v], dim=1)
+        return {"text": self.text_head(z), "image": self.image_head(image_z),
                 "agree": self.agree_head(z).squeeze(1)}
 
 
-def build_model(kind, text_model, pretrained=True, modality_dropout=0.0, image_model=IMAGE_MODEL):
+def build_model(kind, text_model, pretrained=True, modality_dropout=0.0, image_model=IMAGE_MODEL,
+                image_head_routing="fused"):
     if kind == "text":
         return TextOnly(text_model=text_model)
     if kind == "image":
         return ImageOnly(pretrained=pretrained, image_model=image_model)
     if kind == "multimodal":
         return LateFusion(text_model, pretrained, modality_dropout=modality_dropout,
-                          image_model=image_model)
+                          image_model=image_model, image_head_routing=image_head_routing)
     raise ValueError(kind)
 
 

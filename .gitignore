@@ -6,6 +6,7 @@ data/
 
 # Model checkpoints and large outputs
 checkpoints/
+/runs/v5_image_head_routing/
 *.pt
 *.ckpt
 *.safetensors
