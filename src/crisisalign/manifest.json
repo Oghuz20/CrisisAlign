@@ -1,0 +1,135 @@
+{
+  "source_commit": "d69e9b2e28fed23f9e04a3427648798e85969f1d",
+  "seed": 43,
+  "classification_epoch": 4,
+  "image_head": "fused",
+  "checkpoint_bytes": 884537003,
+  "checkpoint_sha256": "421a117a0ba2c0c49b7e339b0284a7c3f9c37c2f08593873cebab70e3a2322fc",
+  "classes": [
+    "affected_individuals",
+    "infrastructure_and_utility_damage",
+    "not_humanitarian",
+    "other_relevant_information",
+    "rescue_volunteering_or_donation_effort"
+  ],
+  "preprocessing": {
+    "cleaner": "main v5 clean_text + BERTweet placeholder mapping",
+    "max_text_length": 64,
+    "image_size": 224,
+    "image_mode": "RGB",
+    "image_mean": [
+      0.48145466,
+      0.4578275,
+      0.40821073
+    ],
+    "image_std": [
+      0.26862954,
+      0.26130258,
+      0.27577711
+    ],
+    "validation_resize_short_edge": 255,
+    "interpolation": "torchvision default bilinear",
+    "ordered": "original split order; seeded training shuffle; ordered validation; same seed for swap donors"
+  },
+  "training_recipe": {
+    "model": "multimodal",
+    "text_model": "vinai/bertweet-base",
+    "image_model": "openai/clip-vit-base-patch16",
+    "modality_dropout": 0.3,
+    "swap_aug": 0.0,
+    "batch_size": 32,
+    "workers": 6,
+    "lr_text": 2e-05,
+    "lr_image": 1e-05,
+    "lr_head": 0.001,
+    "weight_decay": 0.05,
+    "label_smoothing": 0.1,
+    "agree_weight": 0.5,
+    "class_weight_clip": [
+      0.75,
+      1.5
+    ],
+    "epochs": 5,
+    "patience": 2,
+    "selection_min_delta": 0.0001,
+    "warmup": 0.06,
+    "clip_grad": 1.0,
+    "precision": "cuda-bfloat16",
+    "selection": "mean validation text/image macro-F1",
+    "seed": 43,
+    "image_head_routing": "fused"
+  },
+  "data_sha256": "f7b9bd42a14fe3154cc7bddf3b88270863ffe9cc74bb7020e7c2cbbd05e36b67",
+  "pretrained_dimensions": {
+    "text": 768,
+    "image": 768,
+    "projection": 256,
+    "fused": 512
+  },
+  "validation": {
+    "pairs": 2237,
+    "image_macro_f1": 0.7642774016696102,
+    "critical_hits": 55,
+    "critical_support": 87,
+    "budget60_hits": 1029,
+    "disagreement_support": 1223,
+    "image_ece": 0.024962916630530498
+  },
+  "producer_environment": {
+    "python": "3.14.6",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "torch": "2.11.0+cu128",
+      "torchvision": "0.26.0+cu128",
+      "transformers": "5.24.0",
+      "numpy": "2.5.5",
+      "pandas": "3.1.1",
+      "scikit-learn": "1.9.1",
+      "pillow": "13.0.0",
+      "ftfy": "6.3.1",
+      "huggingface_hub": "2.5.0",
+      "tokenizers": "0.23.3",
+      "safetensors": "0.8.0",
+      "emoji": "2.15.0"
+    },
+    "cuda": "12.8",
+    "cudnn": 91900,
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "capability": [
+      12,
+      0
+    ],
+    "visible_devices": 1,
+    "active_device": 0,
+    "autocast_dtype": "bfloat16"
+  },
+  "assets": {
+    "text": {
+      "repo": "vinai/bertweet-base",
+      "revision": "b349c1243407b0dcffeabb2337497477286e27ab",
+      "sha256": {
+        "bpe.codes": "77712739cd1a7f638e6694b0dd832494e4f66e3d05c709fc6a6a2f988ff9e589",
+        "config.json": "7926dbeefbaabac88352b291f86c2363b5d54164b8e67437ea0edae7010257a6",
+        "tokenizer.json": "48a8972b321c93163b78d98f40bb410d898d8869d8439b6abb5f8283f545b85d",
+        "vocab.txt": "d3f3d56ed440cdb39bd60a76884b67e1061abca462146fdcc751f1ee40ae9ed3"
+      }
+    },
+    "image": {
+      "repo": "openai/clip-vit-base-patch16",
+      "revision": "57c216476eefef5ab752ec549e440a49ae4ae5f3",
+      "sha256": {
+        "config.json": "eaf1c9089a8553c913d27ea66407f8bfc2be9989c80c9f331ddb3d63d4c5e8ad"
+      }
+    }
+  },
+  "scoring": {
+    "complete": "1 - dot(text_softmax, image_softmax)",
+    "missing": "1 - sigmoid(agreement_logit)",
+    "temperature": 1
+  },
+  "receipts_sha256": {
+    "training": "a555174b6500cb3db2b1c81af3d393d2e3588db39719bcf509c5143dc1ff04fe",
+    "validation": "ec6554ebd146474d177a0aac582631a3dcf043ce7c90e36f52c6da181841d14a",
+    "preflight": "d884d6c5373118e214074024cb61a3d139a506247cc6c2c2054bc37234766c0a"
+  }
+}
