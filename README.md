@@ -6,7 +6,7 @@ The selected model is **BERTweet-base + CLIP ViT-B/16, fused routing control, se
 
 ## Install and load
 
-Use Python 3.14 for the producing dependency versions. Install PyTorch and torchvision for your platform, then install this package.
+CPU inference was verified on Python 3.13.5 with PyTorch 2.11.0+cpu, torchvision 0.26.0+cpu, and Transformers 5.24.0. Install PyTorch and torchvision for your platform, then install this package.
 
 ```powershell
 python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.11.0 torchvision==0.26.0

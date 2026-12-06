@@ -9,3 +9,5 @@ python examples/check_dev_parity.py --bundle model/local --analysis-zip ../analy
 ```
 
 The example uses only an identified clean development row. It does not run a corpus evaluation. Standard smoke-test instructions are in the [integration guide](INTEGRATION_GUIDE.md).
+
+Release verification compared the first eight ordered development rows against the saved seed-43 GPU BF16 predictions for clean, text-missing, and image-missing inputs. CPU FP32 matched both class argmax labels on all 24 comparisons. The maximum absolute differences were .01620 for logits, .00634 for class probabilities, and .00341 for disagreement scores. Each comparison used matching tweet and image IDs and verified image and prediction artifact hashes. The CPU run blocked socket connections and DNS. CUDA inference was not exercised on this CPU-only environment.

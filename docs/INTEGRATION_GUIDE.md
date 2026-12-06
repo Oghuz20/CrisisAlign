@@ -67,3 +67,5 @@ python examples/predict_example.py --bundle model/local --text 'Flood damage rep
 ```
 
 Require the CPU/offline and missing-input integration cases to pass. The CUDA comparison runs on CUDA-enabled systems and uses an absolute FP32 probability tolerance of .003. A separate optional development-parity command and its provisional BF16 tolerances are in [reproducibility notes](REPRODUCIBILITY.md).
+
+For an offline service, set `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1` before startup and point the loader at the populated bundle. The CPU smoke test also blocks socket connections while loading the model and making predictions.
