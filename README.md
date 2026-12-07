@@ -23,3 +23,7 @@ result = model.predict("Rescue volunteers arrived after the flood.", "example.jp
 ```
 
 Initialization verifies the original checkpoint and all five local config/tokenizer assets. Runtime performs local-only inference. Set device to `cuda` for a supported CUDA environment. Output includes both category distributions, labels, agreement and disagreement scores, and modality availability and prediction basis.
+
+## Frozen official evaluation
+
+The [evaluation scripts](evaluation/official_test/) measure five-class humanitarian classification, calibration, and disagreement ranking on the official CrisisMMD v2 test split. They identify the selected v5 seed-43 checkpoint and require an approved split digest. The [unsigned template](evaluation/official_test/approval.template.json) binds the policy to byte-exact evaluator sources and canonical release-file hashes. The [development metrics](evaluation/official_test/development_metrics.json) are provided separately from held-out results.

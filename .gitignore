@@ -8,3 +8,8 @@ model/local/
 *.npz
 *.zip
 .env
+
+# Local-only official evaluation inputs, approvals and results
+/evaluation/official-test-output/
+/evaluation/private/
+/CrisisMMD/

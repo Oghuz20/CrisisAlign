@@ -1,0 +1,27 @@
+{
+  "authorized": false,
+  "authorized_by": null,
+  "policy": "seed43-epoch4-complete-label-derived-clean-fp32-cpu-v1",
+  "checkpoint_sha256": "421a117a0ba2c0c49b7e339b0284a7c3f9c37c2f08593873cebab70e3a2322fc",
+  "official_test_json_sha256": null,
+  "source_sha256": {
+    "audit/official_test.py": "bd4341bd4ac156d2d3bc25d51e5c45caa78cf6ea4f63662251d251d2ec8fb9c2",
+    "audit/dev_audit.py": "db87acab2526f7d4f1e8158ebf3cf15eea17907a5df7484d30648ebc4c20afd0",
+    "package/__init__.py": "ccf5f01ea63b7a3a9b212f2e77ead49ed14a9d11599e81b68a199031924cfa97",
+    "package/config.py": "6f8d987479a12323eda62ccd230ad89cf7e4ad8f5672bfa054599c505bdca94c",
+    "package/inference.py": "5b7e5253a2b33476e09d64e57fcb24803bebf16c36892c95f2757b6be3aeae9c",
+    "package/manifest.json": "dcfb1cefdde58ecbf21d999308a240f20f08818a4161d9fc70b7578c504ad982",
+    "package/model.py": "1c32f557deaaa84b958ee6e2c16011b9ece6c9038ee6b745a2f249ebc8920667",
+    "package/preprocessing.py": "fef69d0697197bb76fcb93e34e279fd3c5b9f22321779516ef585726980ce95b",
+    "package/scoring.py": "2770e69a19b24e2d01851362ccdc5e9eda49f8c46f69ac3b78a873887592a8b2"
+  },
+  "versions": {
+    "torch": "2.11.0",
+    "torchvision": "0.26.0",
+    "transformers": "5.24.0",
+    "tokenizers": "0.23.3",
+    "numpy": "2.5.5",
+    "ftfy": "6.3.1",
+    "pillow": "13.0.0"
+  }
+}

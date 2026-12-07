@@ -1,0 +1,4 @@
+# Preserve the original frozen runner bytes and canonical package checkout bytes.
+evaluation/official_test/*.py -text whitespace=cr-at-eol
+src/crisisalign/*.py text eol=lf
+src/crisisalign/manifest.json text eol=lf

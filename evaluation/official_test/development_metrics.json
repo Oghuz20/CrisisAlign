@@ -1,0 +1,627 @@
+{
+  "full": {
+    "n": 2237,
+    "disagreements": 1223,
+    "text": {
+      "macro_f1": 0.7049448460307042,
+      "ece": 0.05394261348018382,
+      "classes": {
+        "affected_individuals": {
+          "support": 143,
+          "tp": 108,
+          "fp": 63,
+          "fn": 35,
+          "precision": 0.631578947368421,
+          "recall": 0.7552447552447552,
+          "f1": 0.6878980891719745,
+          "ovr_ece": 0.023070250124498624,
+          "ovr_brier": 0.03177012503147125
+        },
+        "infrastructure_and_utility_damage": {
+          "support": 172,
+          "tp": 102,
+          "fp": 65,
+          "fn": 70,
+          "precision": 0.6107784431137725,
+          "recall": 0.5930232558139535,
+          "f1": 0.6017699115044248,
+          "ovr_ece": 0.027703661443295093,
+          "ovr_brier": 0.04468504339456558
+        },
+        "not_humanitarian": {
+          "support": 625,
+          "tp": 425,
+          "fp": 141,
+          "fn": 200,
+          "precision": 0.7508833922261484,
+          "recall": 0.68,
+          "f1": 0.7136859781696053,
+          "ovr_ece": 0.04654900964797476,
+          "ovr_brier": 0.11018466204404831
+        },
+        "other_relevant_information": {
+          "support": 844,
+          "tp": 601,
+          "fp": 234,
+          "fn": 243,
+          "precision": 0.7197604790419162,
+          "recall": 0.7120853080568721,
+          "f1": 0.7159023228111971,
+          "ovr_ece": 0.06379635929794891,
+          "ovr_brier": 0.1474168449640274
+        },
+        "rescue_volunteering_or_donation_effort": {
+          "support": 453,
+          "tp": 383,
+          "fp": 115,
+          "fn": 70,
+          "precision": 0.7690763052208835,
+          "recall": 0.8454746136865342,
+          "f1": 0.8054679284963197,
+          "ovr_ece": 0.011398250202968497,
+          "ovr_brier": 0.057315558195114136
+        }
+      }
+    },
+    "image": {
+      "macro_f1": 0.7642774016696102,
+      "ece": 0.024962916630530498,
+      "classes": {
+        "affected_individuals": {
+          "support": 87,
+          "tp": 55,
+          "fp": 37,
+          "fn": 32,
+          "precision": 0.5978260869565217,
+          "recall": 0.632183908045977,
+          "f1": 0.6145251396648045,
+          "ovr_ece": 0.03800451963353914,
+          "ovr_brier": 0.02496018074452877
+        },
+        "infrastructure_and_utility_damage": {
+          "support": 443,
+          "tp": 364,
+          "fp": 70,
+          "fn": 79,
+          "precision": 0.8387096774193549,
+          "recall": 0.8216704288939052,
+          "f1": 0.830102622576967,
+          "ovr_ece": 0.017881422528849684,
+          "ovr_brier": 0.05284831300377846
+        },
+        "not_humanitarian": {
+          "support": 1088,
+          "tp": 935,
+          "fp": 132,
+          "fn": 153,
+          "precision": 0.8762886597938144,
+          "recall": 0.859375,
+          "f1": 0.8677494199535963,
+          "ovr_ece": 0.0670094790605759,
+          "ovr_brier": 0.0955953598022461
+        },
+        "other_relevant_information": {
+          "support": 338,
+          "tp": 251,
+          "fp": 86,
+          "fn": 87,
+          "precision": 0.744807121661721,
+          "recall": 0.742603550295858,
+          "f1": 0.7437037037037038,
+          "ovr_ece": 0.020852063349117166,
+          "ovr_brier": 0.054178863763809204
+        },
+        "rescue_volunteering_or_donation_effort": {
+          "support": 281,
+          "tp": 225,
+          "fp": 82,
+          "fn": 56,
+          "precision": 0.7328990228013029,
+          "recall": 0.800711743772242,
+          "f1": 0.7653061224489796,
+          "ovr_ece": 0.025613964696414353,
+          "ovr_brier": 0.04718227684497833
+        }
+      }
+    },
+    "scores": {
+      "learned": {
+        "ap": 0.7987811692138732,
+        "auroc": 0.7900537205210455,
+        "budgets": {
+          "10": {
+            "reviewed": 223,
+            "hits": 197
+          },
+          "20": {
+            "reviewed": 447,
+            "hits": 380
+          },
+          "40": {
+            "reviewed": 894,
+            "hits": 709
+          },
+          "50": {
+            "reviewed": 1118,
+            "hits": 854
+          },
+          "60": {
+            "reviewed": 1342,
+            "hits": 979
+          },
+          "70": {
+            "reviewed": 1565,
+            "hits": 1075
+          }
+        },
+        "alerts": 1236,
+        "threshold_precision": 0.7427184466019418,
+        "threshold_recall": 0.7506132461161079,
+        "threshold_f1": 0.7466449776331843
+      },
+      "label_derived": {
+        "ap": 0.8483884179656277,
+        "auroc": 0.8417228304957093,
+        "budgets": {
+          "10": {
+            "reviewed": 223,
+            "hits": 205
+          },
+          "20": {
+            "reviewed": 447,
+            "hits": 396
+          },
+          "40": {
+            "reviewed": 894,
+            "hits": 766
+          },
+          "50": {
+            "reviewed": 1118,
+            "hits": 906
+          },
+          "60": {
+            "reviewed": 1342,
+            "hits": 1029
+          },
+          "70": {
+            "reviewed": 1565,
+            "hits": 1121
+          }
+        },
+        "alerts": 1315,
+        "threshold_precision": 0.7711026615969582,
+        "threshold_recall": 0.8291087489779232,
+        "threshold_f1": 0.7990543735224587
+      },
+      "jensen_shannon": {
+        "ap": 0.8417039589205064,
+        "auroc": 0.8357887369145939,
+        "budgets": {
+          "10": {
+            "reviewed": 223,
+            "hits": 204
+          },
+          "20": {
+            "reviewed": 447,
+            "hits": 395
+          },
+          "40": {
+            "reviewed": 894,
+            "hits": 763
+          },
+          "50": {
+            "reviewed": 1118,
+            "hits": 908
+          },
+          "60": {
+            "reviewed": 1342,
+            "hits": 1025
+          },
+          "70": {
+            "reviewed": 1565,
+            "hits": 1113
+          }
+        },
+        "alerts": 524,
+        "threshold_precision": 0.8702290076335878,
+        "threshold_recall": 0.37285363859362225,
+        "threshold_f1": 0.5220377790497996
+      },
+      "total_variation": {
+        "ap": 0.8384238848419561,
+        "auroc": 0.8357161634097291,
+        "budgets": {
+          "10": {
+            "reviewed": 223,
+            "hits": 201
+          },
+          "20": {
+            "reviewed": 447,
+            "hits": 394
+          },
+          "40": {
+            "reviewed": 894,
+            "hits": 757
+          },
+          "50": {
+            "reviewed": 1118,
+            "hits": 910
+          },
+          "60": {
+            "reviewed": 1342,
+            "hits": 1025
+          },
+          "70": {
+            "reviewed": 1565,
+            "hits": 1112
+          }
+        },
+        "alerts": 1033,
+        "threshold_precision": 0.8247821878025169,
+        "threshold_recall": 0.6966475878986099,
+        "threshold_f1": 0.7553191489361702
+      }
+    }
+  },
+  "exclude_exact_overlap": {
+    "n": 2189,
+    "disagreements": 1194,
+    "text": {
+      "macro_f1": 0.7064825338145482,
+      "ece": 0.05433826323457372,
+      "classes": {
+        "affected_individuals": {
+          "support": 141,
+          "tp": 107,
+          "fp": 61,
+          "fn": 34,
+          "precision": 0.6369047619047619,
+          "recall": 0.7588652482269503,
+          "f1": 0.6925566343042071,
+          "ovr_ece": 0.022885413951882493,
+          "ovr_brier": 0.032101020216941833
+        },
+        "infrastructure_and_utility_damage": {
+          "support": 165,
+          "tp": 99,
+          "fp": 64,
+          "fn": 66,
+          "precision": 0.6073619631901841,
+          "recall": 0.6,
+          "f1": 0.6036585365853658,
+          "ovr_ece": 0.02723869856986459,
+          "ovr_brier": 0.04399070888757706
+        },
+        "not_humanitarian": {
+          "support": 609,
+          "tp": 416,
+          "fp": 139,
+          "fn": 193,
+          "precision": 0.7495495495495496,
+          "recall": 0.6830870279146142,
+          "f1": 0.7147766323024055,
+          "ovr_ece": 0.04539798808021598,
+          "ovr_brier": 0.10937659442424774
+        },
+        "other_relevant_information": {
+          "support": 826,
+          "tp": 587,
+          "fp": 224,
+          "fn": 239,
+          "precision": 0.7237977805178791,
+          "recall": 0.7106537530266344,
+          "f1": 0.7171655467318265,
+          "ovr_ece": 0.06424455481503531,
+          "ovr_brier": 0.14632052183151245
+        },
+        "rescue_volunteering_or_donation_effort": {
+          "support": 448,
+          "tp": 378,
+          "fp": 114,
+          "fn": 70,
+          "precision": 0.7682926829268293,
+          "recall": 0.84375,
+          "f1": 0.8042553191489362,
+          "ovr_ece": 0.011587814306657354,
+          "ovr_brier": 0.058153584599494934
+        }
+      }
+    },
+    "image": {
+      "macro_f1": 0.7615854743483952,
+      "ece": 0.023540863507738284,
+      "classes": {
+        "affected_individuals": {
+          "support": 85,
+          "tp": 53,
+          "fp": 36,
+          "fn": 32,
+          "precision": 0.5955056179775281,
+          "recall": 0.6235294117647059,
+          "f1": 0.6091954022988506,
+          "ovr_ece": 0.037426996252862436,
+          "ovr_brier": 0.025092383846640587
+        },
+        "infrastructure_and_utility_damage": {
+          "support": 430,
+          "tp": 353,
+          "fp": 70,
+          "fn": 77,
+          "precision": 0.83451536643026,
+          "recall": 0.8209302325581396,
+          "f1": 0.8276670574443142,
+          "ovr_ece": 0.017470922356819442,
+          "ovr_brier": 0.052963364869356155
+        },
+        "not_humanitarian": {
+          "support": 1064,
+          "tp": 912,
+          "fp": 130,
+          "fn": 152,
+          "precision": 0.8752399232245681,
+          "recall": 0.8571428571428571,
+          "f1": 0.8660968660968661,
+          "ovr_ece": 0.06744703499352676,
+          "ovr_brier": 0.0961393192410469
+        },
+        "other_relevant_information": {
+          "support": 332,
+          "tp": 246,
+          "fp": 85,
+          "fn": 86,
+          "precision": 0.743202416918429,
+          "recall": 0.7409638554216867,
+          "f1": 0.7420814479638009,
+          "ovr_ece": 0.020672110674750485,
+          "ovr_brier": 0.054529424756765366
+        },
+        "rescue_volunteering_or_donation_effort": {
+          "support": 278,
+          "tp": 222,
+          "fp": 82,
+          "fn": 56,
+          "precision": 0.7302631578947368,
+          "recall": 0.7985611510791367,
+          "f1": 0.7628865979381443,
+          "ovr_ece": 0.025799497723742782,
+          "ovr_brier": 0.0480208545923233
+        }
+      }
+    },
+    "scores": {
+      "learned": {
+        "ap": 0.7995640479514263,
+        "auroc": 0.7918882519801689,
+        "budgets": {
+          "10": {
+            "reviewed": 218,
+            "hits": 193
+          },
+          "20": {
+            "reviewed": 437,
+            "hits": 372
+          },
+          "40": {
+            "reviewed": 875,
+            "hits": 694
+          },
+          "50": {
+            "reviewed": 1094,
+            "hits": 834
+          },
+          "60": {
+            "reviewed": 1313,
+            "hits": 957
+          },
+          "70": {
+            "reviewed": 1532,
+            "hits": 1052
+          }
+        },
+        "alerts": 1208,
+        "threshold_precision": 0.7425496688741722,
+        "threshold_recall": 0.7512562814070352,
+        "threshold_f1": 0.7468776019983348
+      },
+      "label_derived": {
+        "ap": 0.8492332694687207,
+        "auroc": 0.8423507823876502,
+        "budgets": {
+          "10": {
+            "reviewed": 218,
+            "hits": 202
+          },
+          "20": {
+            "reviewed": 437,
+            "hits": 387
+          },
+          "40": {
+            "reviewed": 875,
+            "hits": 750
+          },
+          "50": {
+            "reviewed": 1094,
+            "hits": 886
+          },
+          "60": {
+            "reviewed": 1313,
+            "hits": 1004
+          },
+          "70": {
+            "reviewed": 1532,
+            "hits": 1095
+          }
+        },
+        "alerts": 1281,
+        "threshold_precision": 0.7712724434035909,
+        "threshold_recall": 0.8274706867671692,
+        "threshold_f1": 0.7983838383838384
+      },
+      "jensen_shannon": {
+        "ap": 0.8434997202046092,
+        "auroc": 0.8369965404914017,
+        "budgets": {
+          "10": {
+            "reviewed": 218,
+            "hits": 201
+          },
+          "20": {
+            "reviewed": 437,
+            "hits": 387
+          },
+          "40": {
+            "reviewed": 875,
+            "hits": 748
+          },
+          "50": {
+            "reviewed": 1094,
+            "hits": 888
+          },
+          "60": {
+            "reviewed": 1313,
+            "hits": 1002
+          },
+          "70": {
+            "reviewed": 1532,
+            "hits": 1089
+          }
+        },
+        "alerts": 505,
+        "threshold_precision": 0.8732673267326733,
+        "threshold_recall": 0.3693467336683417,
+        "threshold_f1": 0.5191288993525603
+      },
+      "total_variation": {
+        "ap": 0.8401863193820482,
+        "auroc": 0.8367372877789282,
+        "budgets": {
+          "10": {
+            "reviewed": 218,
+            "hits": 198
+          },
+          "20": {
+            "reviewed": 437,
+            "hits": 385
+          },
+          "40": {
+            "reviewed": 875,
+            "hits": 743
+          },
+          "50": {
+            "reviewed": 1094,
+            "hits": 892
+          },
+          "60": {
+            "reviewed": 1313,
+            "hits": 1001
+          },
+          "70": {
+            "reviewed": 1532,
+            "hits": 1088
+          }
+        },
+        "alerts": 1003,
+        "threshold_precision": 0.8255234297108675,
+        "threshold_recall": 0.6934673366834171,
+        "threshold_f1": 0.7537551206190259
+      }
+    }
+  },
+  "rare_high_confidence": {
+    "n": 31,
+    "correct": 24,
+    "mean_conf": 0.9048678278923035
+  },
+  "rare_calibration_bins": [
+    {
+      "upper": 0.06666666666666667,
+      "n": 1749,
+      "positive": 9,
+      "mean_probability": 0.029382163658738136
+    },
+    {
+      "upper": 0.13333333333333333,
+      "n": 265,
+      "positive": 9,
+      "mean_probability": 0.09229806810617447
+    },
+    {
+      "upper": 0.2,
+      "n": 64,
+      "positive": 5,
+      "mean_probability": 0.1617545783519745
+    },
+    {
+      "upper": 0.26666666666666666,
+      "n": 32,
+      "positive": 5,
+      "mean_probability": 0.23060932755470276
+    },
+    {
+      "upper": 0.3333333333333333,
+      "n": 24,
+      "positive": 3,
+      "mean_probability": 0.30250799655914307
+    },
+    {
+      "upper": 0.4,
+      "n": 13,
+      "positive": 2,
+      "mean_probability": 0.3588583171367645
+    },
+    {
+      "upper": 0.4666666666666667,
+      "n": 10,
+      "positive": 4,
+      "mean_probability": 0.4335280954837799
+    },
+    {
+      "upper": 0.5333333333333333,
+      "n": 11,
+      "positive": 7,
+      "mean_probability": 0.4938182532787323
+    },
+    {
+      "upper": 0.6,
+      "n": 9,
+      "positive": 3,
+      "mean_probability": 0.5604485273361206
+    },
+    {
+      "upper": 0.6666666666666666,
+      "n": 10,
+      "positive": 3,
+      "mean_probability": 0.6328762769699097
+    },
+    {
+      "upper": 0.7333333333333333,
+      "n": 6,
+      "positive": 3,
+      "mean_probability": 0.694268524646759
+    },
+    {
+      "upper": 0.8,
+      "n": 13,
+      "positive": 10,
+      "mean_probability": 0.7678475975990295
+    },
+    {
+      "upper": 0.8666666666666667,
+      "n": 10,
+      "positive": 7,
+      "mean_probability": 0.83147794008255
+    },
+    {
+      "upper": 0.9333333333333333,
+      "n": 10,
+      "positive": 7,
+      "mean_probability": 0.906804084777832
+    },
+    {
+      "upper": 1.0,
+      "n": 11,
+      "positive": 10,
+      "mean_probability": 0.9698257446289062
+    }
+  ]
+}
