@@ -20,6 +20,43 @@ def digest(path):
     with path.open('rb') as f:
         return hashlib.file_digest(f,'sha256').hexdigest()
 
+def resolve_annotations(ordered, files):
+    """Join on official event, tweet and exact image path before model initialization."""
+    identities = [
+        (str(row['event_name']), str(row['tweet_id']), str(row['image_path']))
+        for row in ordered
+    ]
+    wanted = set(identities)
+    matches = {key: [] for key in wanted}
+    for path in files:
+        event = path.name.removesuffix('_final_data.tsv')
+        with path.open(encoding='utf-8-sig', newline='') as stream:
+            for row in csv.DictReader(stream, delimiter='	'):
+                key = (event, row['tweet_id'], row['image_path'])
+                if key in matches:
+                    matches[key].append(row)
+    resolved = []
+    for official, key in zip(ordered, identities):
+        official_id = str(official['image_id'])
+        candidates = matches[key]
+        if len(candidates) != 1:
+            problem = 'missing' if not candidates else 'ambiguous'
+            raise ValueError(f'{problem.capitalize()} annotation for official image {official_id}, key={key!r}')
+        annotation = candidates[0]
+        canonical_id = annotation['image_id']
+        if official_id != canonical_id:
+            # The split can name the image for the retweet while referring to
+            # the original file. Require both naming conventions and the
+            # exact shared path, never a suffix-only or tweet-only fallback.
+            prefix = key[1] + '_'
+            slot = official_id.removeprefix(prefix)
+            if (not official_id.startswith(prefix) or not slot.isascii() or not slot.isdecimal()
+                    or not canonical_id or Path(key[2]).stem != canonical_id):
+                raise ValueError(f'Unverified image alias {official_id} -> {canonical_id}, key={key!r}')
+        resolved.append(annotation)
+    return resolved
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for option in ('approval','dataset','bundle','analysis-zip','output'):
@@ -81,7 +118,6 @@ def main():
         if not tweet or not image or image in wanted or tweet in training_ids or image in training_image_ids:
             raise ValueError('Repeated test image or overlapping train/dev identity')
         wanted[image]=tweet
-    annotations={}
     events=pre['data']['raw_split_and_annotation_sha256']
     files=sorted((root/'files_individual_events').glob('*.tsv'))
     if {p.relative_to(root).as_posix() for p in files}!={k for k in events if k.startswith('files_individual_events/')}:
@@ -89,18 +125,15 @@ def main():
     for path in files:
         if digest(path)!=events[path.relative_to(root).as_posix()]:
             raise ValueError('Annotation bytes changed')
-        with path.open(encoding='utf-8-sig',newline='') as f:
-            for row in csv.DictReader(f,delimiter='\t'):
-                ident=row['image_id']
-                if ident in wanted and ident not in annotations:
-                    annotations[ident]=row
+    annotations=resolve_annotations(ordered, files)
+    if any(ann['text_human'] not in CLASSES and ann['text_human'] not in MERGE or
+           ann['image_human'] not in CLASSES and ann['image_human'] not in MERGE for ann in annotations):
+        raise ValueError('Unexpected humanitarian class in official annotations')
     model=CrisisAlign(a.bundle,device='cpu')
     tweet_ids=[]; image_ids=[]; yt=[]; yi=[]; hashes=[]; logits={k:[] for k in ('text','image','agree')}
     with torch.inference_mode():
-        for r in ordered:
-            i=str(r['image_id']); t=str(r['tweet_id']); ann=annotations[i]
-            if ann['tweet_id']!=t:
-                raise ValueError('Official pair does not match annotation')
+        for r,ann in zip(ordered,annotations):
+            i=str(r['image_id']); t=str(r['tweet_id'])
             path=(root/ann['image_path']).resolve()
             if not path.is_relative_to(root):
                 raise ValueError('Image path escapes dataset')

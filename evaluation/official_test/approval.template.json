@@ -5,7 +5,7 @@
   "checkpoint_sha256": "421a117a0ba2c0c49b7e339b0284a7c3f9c37c2f08593873cebab70e3a2322fc",
   "official_test_json_sha256": null,
   "source_sha256": {
-    "audit/official_test.py": "bd4341bd4ac156d2d3bc25d51e5c45caa78cf6ea4f63662251d251d2ec8fb9c2",
+    "audit/official_test.py": "4f0575e98a16d11203a1895e81300ab57dd42aa05a061333514b8f7625b63847",
     "audit/dev_audit.py": "db87acab2526f7d4f1e8158ebf3cf15eea17907a5df7484d30648ebc4c20afd0",
     "package/__init__.py": "ccf5f01ea63b7a3a9b212f2e77ead49ed14a9d11599e81b68a199031924cfa97",
     "package/config.py": "6f8d987479a12323eda62ccd230ad89cf7e4ad8f5672bfa054599c505bdca94c",

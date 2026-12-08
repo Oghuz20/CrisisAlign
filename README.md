@@ -27,3 +27,5 @@ Initialization verifies the original checkpoint and all five local config/tokeni
 ## Frozen official evaluation
 
 The [evaluation scripts](evaluation/official_test/) measure five-class humanitarian classification, calibration, and disagreement ranking on the official CrisisMMD v2 test split. They identify the selected v5 seed-43 checkpoint and require an approved split digest. The [unsigned template](evaluation/official_test/approval.template.json) binds the policy to byte-exact evaluator sources and canonical release-file hashes. The [development metrics](evaluation/official_test/development_metrics.json) are provided separately from held-out results.
+
+The evaluator joins each split row to its annotation by event, tweet ID, and exact image path. Retweet aliases retain the official split ID and use the uniquely referenced annotation. Missing or ambiguous references fail before model initialization. Any evaluation approval issued against an earlier evaluator digest must be renewed against the current unsigned template.
