@@ -1,0 +1,16 @@
+{
+  "checkpoint_sha256": "421a117a0ba2c0c49b7e339b0284a7c3f9c37c2f08593873cebab70e3a2322fc",
+  "policy": "seed43-epoch4-complete-label-derived-clean-fp32-cpu-v1",
+  "run_manifest_sha256": "1e222a7353902746c4d607374c0a265d8b5569314e434ab4d1de967ac09c0ce2",
+  "development_metrics_sha256": "2edb5a1ed9dfb637766282c97afe0ce439915f900b6bb9a4b96fa5a8d7c45eed",
+  "export_source_sha256": "7bb38aebc3f7bbdc1a7c226471e84506793a3fff8c691fadd243f4b5eef40e36",
+  "files": {
+    "confusion_matrix.svg": "b2552b9fe46d0683ae712069eab92fd62c2bb5deb7de3322d38a6e4fa41dbaba",
+    "official_test_metrics.json": "81b6a61fb67c69efefd8b8cb0b27d2454eae0fda69c07e15b19dc237001c8167",
+    "official_test_overlap.md": "2c1ebc758134629c61be8b908a714f879a71073cbaab11ebbcb28b86c5604813",
+    "official_test_per_class.csv": "f3d28230a72256ac6fdfd4f0ca8136d0798aa1344b35696e815f8a449ef68b3c",
+    "official_test_review_budget.csv": "11fbe6854d046e5415b0fcd1259259104f8935ce57a26c8aa107ecc473a8e8ea",
+    "official_test_summary.md": "13b164a77d89c6d2389d766ab07b887fb9be552d1fa4219c65b2edb5588a1c22",
+    "validation_vs_test.svg": "f421166b9f7a71134fa3802ce549b57a020312108ba392b62d4a77cf08eb6226"
+  }
+}
