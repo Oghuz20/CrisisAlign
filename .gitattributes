@@ -2,3 +2,10 @@
 evaluation/official_test/*.py -text whitespace=cr-at-eol
 src/crisisalign/*.py text eol=lf
 src/crisisalign/manifest.json text eol=lf
+
+# Research snapshot uses the exact producing Git blobs
+research/training/src/*.py text eol=lf
+
+# Preserve archived receipts and histories byte for byte.
+runs/routing/*/history.csv -text whitespace=cr-at-eol
+runs/routing/*/validation_manifest.json -text whitespace=cr-at-eol

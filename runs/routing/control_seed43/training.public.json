@@ -1,0 +1,121 @@
+{
+  "config": {
+    "model": "multimodal",
+    "text_model": "vinai/bertweet-base",
+    "image_model": "openai/clip-vit-base-patch16",
+    "modality_dropout": 0.3,
+    "swap_aug": 0.0,
+    "batch_size": 32,
+    "workers": 6,
+    "lr_text": 2e-05,
+    "lr_image": 1e-05,
+    "lr_head": 0.001,
+    "weight_decay": 0.05,
+    "label_smoothing": 0.1,
+    "agree_weight": 0.5,
+    "class_weight_clip": [
+      0.75,
+      1.5
+    ],
+    "epochs": 5,
+    "patience": 2,
+    "selection_min_delta": 0.0001,
+    "warmup": 0.06,
+    "clip_grad": 1.0,
+    "precision": "cuda-bfloat16",
+    "selection": "mean validation text/image macro-F1",
+    "seed": 43,
+    "image_head_routing": "fused"
+  },
+  "config_sha256": "b8892cd4050014d128b9a1eb4e9a39bf1dd5c841cc6d93b8d2e3789f03513de4",
+  "data_sha256": "f7b9bd42a14fe3154cc7bddf3b88270863ffe9cc74bb7020e7c2cbbd05e36b67",
+  "preflight_sha256": "d884d6c5373118e214074024cb61a3d139a506247cc6c2c2054bc37234766c0a",
+  "initial_state_sha256": "d2ab596867050129737e0019ffb6b7720090dc967ae54fe8d70b079b31c8d172",
+  "source": {
+    "commit": "d69e9b2e28fed23f9e04a3427648798e85969f1d",
+    "sha256": {
+      "src/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/config.py": "04a0ed584371e22f401a3ffcf43224288133e883cfbe96aa4d9e11e872f8a689",
+      "src/data.py": "e5cc7ef3098d5b18fa4d6c76e115f868c65e9f5302e33e376df4be0a4fcfc6b1",
+      "src/ensemble.py": "293601bf9b62a4a5d5feda81a0103c71c15fa18f57084aaf310a46dcdb397247",
+      "src/evaluate.py": "633c2f12628f6effcabb2a1052724cedf3fd8cc84bca71441a5ae55006d3867b",
+      "src/metrics.py": "bab0fdd659262f85f5f29cb4ad9af26d37b088062f29beadef5e2455ae833b56",
+      "src/models.py": "5cfae784480632d30ad87b8e0db427dd91bd74070670c074e99c0cfdb0e8b832",
+      "src/prepare_data.py": "99f30005b70e586ca553b03cdefe52caf4fa4dd787036d3c012e52bd40b5d9a8",
+      "src/report.py": "91eb11dbde3829b12d0dec061c67f9294b00ec8fd686537c141cd696561ac0f4",
+      "src/reproduce.py": "c7ed4c58b257494305afe3ad339b907a2cb75205f19ff6d52dbba0df21d4273a",
+      "src/routing_data.py": "73d9b04b3b976b1dbda7f14f99617d58948ebe78d0d5c3ff1e1372bb814c625d",
+      "src/routing_experiment.py": "9aad7f4d791d739637f9614989de7cae324fe7d92a8dd4164c8f2855ef2507b7",
+      "src/routing_report.py": "e60c4a18178885f9e8b5397fc592923b98e3d15b02fe0417c941a3bd18e6add9",
+      "src/train.py": "128781a6f4ddce773bba72d5068ead0cc928aa677a1f8ad0d3c60035339affc9",
+      "requirements.txt": "069830f0a8fc0123bcb61477b0537a93e2f666c4f2308dff42d898690b474c1e",
+      "V5_IMAGE_HEAD_ROUTING_RUNBOOK.md": "2dbd5644bf7ac24287c3bdb410fe9dcb47163a1b1e42d3fe4671e872adff8702"
+    }
+  },
+  "environment": {
+    "python": "3.14.6",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "torch": "2.11.0+cu128",
+      "torchvision": "0.26.0+cu128",
+      "transformers": "5.24.0",
+      "numpy": "2.5.5",
+      "pandas": "3.1.1",
+      "scikit-learn": "1.9.1",
+      "pillow": "13.0.0",
+      "ftfy": "6.3.1",
+      "huggingface_hub": "2.5.0",
+      "tokenizers": "0.23.3",
+      "safetensors": "0.8.0",
+      "emoji": "2.15.0"
+    },
+    "cuda": "12.8",
+    "cudnn": 91900,
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "capability": [
+      12,
+      0
+    ],
+    "visible_devices": 1,
+    "active_device": 0,
+    "autocast_dtype": "bfloat16"
+  },
+  "image_class_weights": {
+    "affected_individuals": 1.5,
+    "infrastructure_and_utility_damage": 0.9539,
+    "not_humanitarian": 0.75,
+    "other_relevant_information": 1.2096,
+    "rescue_volunteering_or_donation_effort": 1.2675
+  },
+  "pretrained": {
+    "text": {
+      "repo": "vinai/bertweet-base",
+      "revision": "b349c1243407b0dcffeabb2337497477286e27ab",
+      "sha256": {
+        "bpe.codes": "77712739cd1a7f638e6694b0dd832494e4f66e3d05c709fc6a6a2f988ff9e589",
+        "config.json": "7926dbeefbaabac88352b291f86c2363b5d54164b8e67437ea0edae7010257a6",
+        "pytorch_model.bin": "8831d06dd76f46e41d90b213961a99929862ce2dc778f931f7ecdfabe0dd1c97",
+        "tokenizer.json": "48a8972b321c93163b78d98f40bb410d898d8869d8439b6abb5f8283f545b85d",
+        "vocab.txt": "d3f3d56ed440cdb39bd60a76884b67e1061abca462146fdcc751f1ee40ae9ed3"
+      }
+    },
+    "image": {
+      "repo": "openai/clip-vit-base-patch16",
+      "revision": "57c216476eefef5ab752ec549e440a49ae4ae5f3",
+      "sha256": {
+        "config.json": "eaf1c9089a8553c913d27ea66407f8bfc2be9989c80c9f331ddb3d63d4c5e8ad",
+        "merges.txt": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+        "pytorch_model.bin": "ec89c7b09c749a60aae3c9cd910516f24b58214a7df060b48962d14c469cfbf0",
+        "special_tokens_map.json": "f8c0d6c39aee3f8431078ef6646567b0aba7f2246e9c54b8b99d55c22b707cbf",
+        "tokenizer.json": "a83e0809aa4c3af7208b2df632a7a69668c6d48775b3c3fe4e1b1199d1f8b8f4",
+        "tokenizer_config.json": "3f74b6a4d97fee70b3b96921a687fc5e3f2fb583f5f81e7c178c0c22281beade",
+        "vocab.json": "3f0c4f7d2086b61b38487075278ea9ed04edb53a03cbb045b86c27190fa8fb69"
+      }
+    }
+  },
+  "best_epoch": 4,
+  "best_score": 0.7346111238501571,
+  "checkpoint_sha256": "421a117a0ba2c0c49b7e339b0284a7c3f9c37c2f08593873cebab70e3a2322fc",
+  "history_sha256": "852433ea14b3f4427f2f6cd81bfef476e60e3976b8b350b06a784d9d5bce2c12",
+  "original_training_manifest_sha256": "a555174b6500cb3db2b1c81af3d393d2e3588db39719bcf509c5143dc1ff04fe"
+}

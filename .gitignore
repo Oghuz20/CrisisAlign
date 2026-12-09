@@ -13,3 +13,6 @@ model/local/
 /evaluation/official-test-output/
 /evaluation/private/
 /CrisisMMD/
+
+# Private inputs and generated research outputs
+/research/local/

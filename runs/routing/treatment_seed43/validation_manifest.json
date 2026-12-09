@@ -1,0 +1,13 @@
+{
+  "split": "val",
+  "training_manifest_sha256": "c8ca38d2f178093df234e7c98d49c0cbebe2a061cb2bf2a93db16cfa9e4a8961",
+  "checkpoint_sha256": "0c87da179a78b35da22bfc61c70bd0ea17f770fa356115592ef832056712a430",
+  "data_sha256": "f7b9bd42a14fe3154cc7bddf3b88270863ffe9cc74bb7020e7c2cbbd05e36b67",
+  "predictions": {
+    "clean": "e59726a64e05d42a47c13b9792200547b2d0364d146fbe23367169eda356ef44",
+    "text_missing": "81d5d2a49e6ed345e81de0c2367c48fff2a56f1dce13847dc61bcd70b0a59c0f",
+    "image_missing": "5d510a9a87e2a25984425d9cd2ac0d5e619ff94cd881f4e934dc7d2222abfe93",
+    "text_swapped": "47803baf1467da181002c85bc6e251a1dbcf5cd82a490acea28003943edd3cbc",
+    "image_swapped": "d51e1df5b03e54a2dffbddcc0f35a833afbd0b8625e4f60e068ba82bb37e1179"
+  }
+}

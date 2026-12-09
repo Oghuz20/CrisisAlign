@@ -1,0 +1,16 @@
+# Producing versions recorded by the routing preflight (Python 3.14.6).
+# Install torch and torchvision from the official CUDA 12.8 wheel index first.
+torch==2.11.0+cu128
+torchvision==0.26.0+cu128
+transformers==5.24.0
+numpy==2.5.5
+pandas==3.1.1
+scikit-learn==1.9.1
+pillow==13.0.0
+ftfy==6.3.1
+huggingface-hub==2.5.0
+tokenizers==0.23.3
+safetensors==0.8.0
+emoji==2.15.0
+# Plotting dependency from the producer source requirements; absent from runtime receipt.
+matplotlib==3.11.2
