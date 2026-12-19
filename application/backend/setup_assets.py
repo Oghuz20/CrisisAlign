@@ -1,4 +1,4 @@
-"""Ensure the verified CrisisAlign seed-43 bundle exists in backend/model_bundle."""
+"""Ensure the verified CrisisAlign seed-43 bundle exists in model_bundle."""
 
 from __future__ import annotations
 

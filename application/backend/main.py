@@ -84,23 +84,23 @@ class PairPrediction(BaseModel):
     id: str | None = None
     text: str | None = None
     image_name: str | None = None
-    text_label: str
-    image_label: str
-    text_top_label: str
-    image_top_label: str
+    text_label: str | None
+    image_label: str | None
+    text_top_label: str | None
+    image_top_label: str | None
     text_probs: list[ClassProbability]
     image_probs: list[ClassProbability]
-    disagreement_score: float
-    agreement_probability: float
-    learned_disagreement_score: float
+    disagreement_score: float | None
+    agreement_probability: float | None
+    learned_disagreement_score: float | None
     label_derived_disagreement_score: float | None = None
     score_method: str
-    risk_level: str
+    risk_level: str | None
     is_conflict: bool
     text_available: bool
     image_available: bool
-    text_prediction_basis: str
-    image_prediction_basis: str
+    text_prediction_basis: str | None
+    image_prediction_basis: str | None
 
 
 class BatchResponse(BaseModel):
@@ -133,9 +133,12 @@ def format_prediction(
     item_id: str | None = None,
     image_name: str | None = None,
 ) -> PairPrediction:
-    text_label = raw["text_label"]
-    image_label = raw["image_label"]
-    score = float(raw["disagreement_score"])
+    has_text = bool(raw["text_available"])
+    has_image = bool(raw["image_available"])
+    complete = has_text and has_image
+    text_label = raw["text_label"] if has_text else None
+    image_label = raw["image_label"] if has_image else None
+    score = float(raw["disagreement_score"]) if complete else None
     return PairPrediction(
         id=item_id,
         text=text,
@@ -147,26 +150,26 @@ def format_prediction(
         text_probs=[
             ClassProbability(label=name, probability=float(raw["text_probabilities"][name]))
             for name in CLASSES
-        ],
+        ] if has_text else [],
         image_probs=[
             ClassProbability(label=name, probability=float(raw["image_probabilities"][name]))
             for name in CLASSES
-        ],
+        ] if has_image else [],
         disagreement_score=score,
-        agreement_probability=float(raw["agreement_probability"]),
-        learned_disagreement_score=float(raw["learned_disagreement_score"]),
+        agreement_probability=float(raw["agreement_probability"]) if complete else None,
+        learned_disagreement_score=float(raw["learned_disagreement_score"]) if complete else None,
         label_derived_disagreement_score=(
             float(raw["label_derived_disagreement_score"])
             if raw["label_derived_disagreement_score"] is not None
             else None
         ),
-        score_method=raw["score_method"],
-        risk_level=risk_level(score),
-        is_conflict=(text_label != image_label) or score >= CONFLICT_THRESHOLD,
+        score_method=raw["score_method"] if complete else ("text_only" if has_text else "image_only"),
+        risk_level=risk_level(score) if score is not None else None,
+        is_conflict=complete and (text_label != image_label or (score is not None and score >= CONFLICT_THRESHOLD)),
         text_available=bool(raw["text_available"]),
         image_available=bool(raw["image_available"]),
-        text_prediction_basis=raw["text_prediction_basis"],
-        image_prediction_basis=raw["image_prediction_basis"],
+        text_prediction_basis=raw["text_prediction_basis"] if has_text else None,
+        image_prediction_basis=raw["image_prediction_basis"] if has_image else None,
     )
 
 
@@ -355,5 +358,5 @@ async def batch_predict(request: Request) -> BatchResponse:
         except Exception as exc:
             errors.append({"id": item["id"], "error": str(exc)})
 
-    ranked.sort(key=lambda prediction: prediction.disagreement_score, reverse=True)
+    ranked.sort(key=lambda prediction: (prediction.disagreement_score is not None, prediction.disagreement_score or 0), reverse=True)
     return BatchResponse(count=len(ranked), ranked=ranked, errors=errors)

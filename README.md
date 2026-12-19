@@ -12,9 +12,9 @@ CrisisMMD v2 provides the official tweet-image splits. The five classes are affe
 | Official held-out test | 2,237 | .6821 | .7641 | .8556 | 1,052 |
 | Test excluding exact training-image overlaps | 2,176 | .6831 | .7667 | .8528 | 1,019 |
 
-The full test found 1,052 of 1,267 disagreements at 60% workload, compared with 760 expected under random review. The affected-individuals image class had 58 hits in 101 cases, with .699 precision and .6304 F1. The secondary test population excludes 61 pairs spanning 46 exact train-image file hashes. Near duplicates were not assessed. [Official test summary](docs/results/official_test/official_test_summary.md) ? [Workload table](docs/results/official_test/official_test_review_budget.csv) ? [Model card](docs/MODEL_CARD.md)
+The full test found 1,052 of 1,267 disagreements at 60% workload, compared with 760 expected under random review. The affected-individuals image class had 58 hits in 101 cases, with .699 precision and .6304 F1. The secondary test population excludes 61 pairs spanning 46 exact train-image file hashes. Near duplicates were not assessed. [Official test summary](docs/results/official_test/official_test_summary.md) · [Workload table](docs/results/official_test/official_test_review_budget.csv) · [Model card](docs/MODEL_CARD.md)
 
-Standalone BERTweet, standalone CLIP and their independent pair are historical baselines. Plain fusion, modality dropout, caption swapping and encoder upgrades are tracked across historical versions. In the matched three-seed routing study, removing direct caption features improved image F1 on conflicting posts by .0284, but hurt agreeing pairs and failed the overall success criteria. The fused control retained the better balance of image classification, rare-class recognition and review yield. Cross-protocol historical comparisons are descriptive. [Original routing comparison](runs/routing/comparison.md) ? [Run inventory](runs/README.md)
+Standalone BERTweet, standalone CLIP and their independent pair are historical baselines. Plain fusion, modality dropout, caption swapping and encoder upgrades are tracked across historical versions. In the matched three-seed routing study, removing direct caption features improved image F1 on conflicting posts by .0284, but hurt agreeing pairs and failed the overall success criteria. The fused control retained the better balance of image classification, rare-class recognition and review yield. Cross-protocol historical comparisons are descriptive. [Original routing comparison](runs/routing/comparison.md) · [Run inventory](runs/README.md)
 
 ## Reproduce the selected model
 
@@ -27,10 +27,21 @@ python -m crisisalign.fetch_assets model/local
 python -B research/reproduce_dev.py infer --dataset $dataset --analysis-zip $evidence --bundle model/local
 ```
 
-Set the two PowerShell variables to the dataset directory and evidence ZIP. The last command runs inference on all 2,237 development pairs and prints metrics. Use the separate saved-logit mode for exact reproduction of the recorded GPU development metrics. [Research setup and source](research/README.md) ? [Bundle layout](model/README.md) ? [Python integration](docs/INTEGRATION_GUIDE.md)
+Set the two PowerShell variables to the dataset directory and evidence ZIP. The last command runs inference on all 2,237 development pairs and prints metrics. Use the separate saved-logit mode for exact reproduction of the recorded GPU development metrics. [Research setup and source](research/README.md) · [Bundle layout](model/README.md) · [Python integration](docs/INTEGRATION_GUIDE.md)
 
 The [official evaluator](evaluation/official_test/) is separately gated and is not invoked by development reproduction. The [unsigned approval template](evaluation/official_test/approval.template.json) binds the frozen policy and source hashes.
 
 ## Research history
 
-[Historical v1-v5](https://github.com/Oghuz20/CrisisAlign/tree/research/historical-main) ? [Matched routing experiment](https://github.com/Oghuz20/CrisisAlign/tree/experiment/v5-image-head-routing) ? [Earlier v2/v3 ablations](https://github.com/Oghuz20/CrisisAlign/tree/fix/overfitting-analysis).
+[Historical v1-v5](https://github.com/Oghuz20/CrisisAlign/tree/research/historical-main) · [Matched routing experiment](https://github.com/Oghuz20/CrisisAlign/tree/experiment/v5-image-head-routing) · [Earlier v2/v3 ablations](https://github.com/Oghuz20/CrisisAlign/tree/fix/overfitting-analysis).
+
+## Course deliverables
+
+- IEEE-style report: [report/report.pdf](report/report.pdf) and its LaTeX source [report/report.tex](report/report.tex).
+- 15-minute defense slides: [presentation/presentation.pdf](presentation/presentation.pdf).
+- Presenter preparation: [presentation/speaker_notes.md](presentation/speaker_notes.md).
+- Contribution report: [contribution_report.pdf](contribution_report.pdf). This file is a working draft until all five members confirm their own statements and agree to the table.
+
+## Local application
+
+The frontend and backend live in [application](application/README.md). Follow its short guide to run CrisisAlign locally.

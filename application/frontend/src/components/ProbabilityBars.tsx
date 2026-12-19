@@ -10,12 +10,12 @@ import {
 interface Props {
   textProbs: ClassProbability[];
   imageProbs: ClassProbability[];
-  textTop: string;
-  imageTop: string;
+  textTop: string | null;
+  imageTop: string | null;
   textAvailable: boolean;
   imageAvailable: boolean;
-  textBasis: string;
-  imageBasis: string;
+  textBasis: string | null;
+  imageBasis: string | null;
 }
 
 function findProbability(items: ClassProbability[], label: string): number {
@@ -61,11 +61,11 @@ export function ProbabilityBars({
         <div className="flex flex-wrap gap-3 text-[11px] text-slate-400">
           <span className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-sky-400" /> Text · BERTweet
-            <span className="text-slate-600">({textAvailable ? textBasis : "estimate"})</span>
+            <span className="text-slate-600">({textAvailable ? textBasis : "missing"})</span>
           </span>
           <span className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-fuchsia-400" /> Image · CLIP ViT-B/16
-            <span className="text-slate-600">({imageAvailable ? imageBasis : "estimate"})</span>
+            <span className="text-slate-600">({imageAvailable ? imageBasis : "missing"})</span>
           </span>
         </div>
       </div>
@@ -79,18 +79,18 @@ export function ProbabilityBars({
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: CLASS_COLORS[label] }} />
                 <span className="text-xs font-medium text-slate-300">{displayLabel(label)}</span>
-                {label === textTop && <span className="rounded bg-sky-400/15 px-1.5 py-0.5 text-[9px] font-bold text-sky-300">T</span>}
-                {label === imageTop && <span className="rounded bg-fuchsia-400/15 px-1.5 py-0.5 text-[9px] font-bold text-fuchsia-300">I</span>}
+                {textAvailable && label === textTop && <span className="rounded bg-sky-400/15 px-1.5 py-0.5 text-[9px] font-bold text-sky-300">T</span>}
+                {imageAvailable && label === imageTop && <span className="rounded bg-fuchsia-400/15 px-1.5 py-0.5 text-[9px] font-bold text-fuchsia-300">I</span>}
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="flex items-center gap-2">
+                {textAvailable && <div className="flex items-center gap-2">
                   <Bar value={textValue} color="#38bdf8" isTop={label === textTop} />
                   <span className="w-12 shrink-0 text-right text-[11px] tabular-nums text-sky-300">{percent(textValue)}</span>
-                </div>
-                <div className="flex items-center gap-2">
+                </div>}
+                {imageAvailable && <div className="flex items-center gap-2">
                   <Bar value={imageValue} color="#e879f9" isTop={label === imageTop} />
                   <span className="w-12 shrink-0 text-right text-[11px] tabular-nums text-fuchsia-300">{percent(imageValue)}</span>
-                </div>
+                </div>}
               </div>
             </div>
           );

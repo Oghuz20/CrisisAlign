@@ -10,11 +10,13 @@ import {
 import { batchPredictCsv, getHealth } from "./api";
 import { ReviewQueue } from "./components/ReviewQueue";
 import { SinglePairAnalyzer } from "./components/SinglePairAnalyzer";
-import type {
-  HealthResponse,
-  PairPrediction,
-  ReviewItem,
-  ReviewStatus,
+import {
+  normalizePrediction,
+  pairDisagreement,
+  type HealthResponse,
+  type PairPrediction,
+  type ReviewItem,
+  type ReviewStatus,
 } from "./types";
 
 type Tab = "analyzer" | "queue";
@@ -23,7 +25,10 @@ const STORAGE_KEY = "crisisalign-review-queue";
 function loadQueue(): ReviewItem[] {
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as ReviewItem[]) : [];
+    return raw ? (JSON.parse(raw) as ReviewItem[]).map((item) => ({
+      ...item,
+      prediction: normalizePrediction(item.prediction),
+    })) : [];
   } catch {
     return [];
   }
@@ -72,7 +77,7 @@ export default function App() {
     () =>
       [...queue].sort(
         (a, b) =>
-          b.prediction.disagreement_score - a.prediction.disagreement_score || b.addedAt - a.addedAt,
+          (pairDisagreement(b.prediction) ?? -1) - (pairDisagreement(a.prediction) ?? -1) || b.addedAt - a.addedAt,
       ),
     [queue],
   );
@@ -91,7 +96,7 @@ export default function App() {
       addedAt: Date.now(),
     };
     setQueue((current) => [item, ...current]);
-    setNotice(`Queued “${prediction.disagreement_score.toFixed(3)}” disagreement pair for review.`);
+    setNotice("Added to the review queue.");
   };
 
   const handleAct = (uid: string, status: ReviewStatus) => {
@@ -143,7 +148,7 @@ export default function App() {
       "rank", "id", "status", "text", "image_name", "disagreement_score", "risk_level",
       "is_conflict", "text_label", "image_label", "score_method", "in_budget",
     ];
-    const capacity = Math.ceil((sortedQueue.length * budget) / 100);
+    const capacity = Math.ceil((sortedQueue.filter((item) => pairDisagreement(item.prediction) !== null).length * budget) / 100);
     const rows = sortedQueue.map((item, index) =>
       [
         index + 1,
@@ -151,13 +156,13 @@ export default function App() {
         item.status,
         item.text,
         item.imageName,
-        item.prediction.disagreement_score.toFixed(6),
+        pairDisagreement(item.prediction)?.toFixed(6) ?? null,
         item.prediction.risk_level,
         item.prediction.is_conflict,
-        item.prediction.text_label,
-        item.prediction.image_label,
+        item.prediction.text_available ? item.prediction.text_label : null,
+        item.prediction.image_available ? item.prediction.image_label : null,
         item.prediction.score_method,
-        index + 1 <= capacity,
+        pairDisagreement(item.prediction) !== null && index + 1 <= capacity,
       ]
         .map(csvCell)
         .join(","),

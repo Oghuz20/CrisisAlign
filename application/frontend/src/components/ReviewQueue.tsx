@@ -13,10 +13,13 @@ import {
 } from "lucide-react";
 import {
   displayLabel,
+  missingInputMessage,
+  pairDisagreement,
   percent,
   type ReviewItem,
   type ReviewStatus,
 } from "../types";
+import { ProbabilityBars } from "./ProbabilityBars";
 
 interface Props {
   items: ReviewItem[];
@@ -67,13 +70,14 @@ export function ReviewQueue({
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
 
-  const capacity = items.length ? Math.max(1, Math.ceil((items.length * budget) / 100)) : 0;
+  const scoredItems = items.filter((item) => pairDisagreement(item.prediction) !== null);
+  const capacity = scoredItems.length ? Math.ceil((scoredItems.length * budget) / 100) : 0;
   const visible = items.filter((item) => statusFilter === "all" || item.status === statusFilter);
-  const highCount = items.filter((item) => item.prediction.risk_level === "high").length;
+  const highCount = scoredItems.filter((item) => item.prediction.risk_level === "high").length;
   const pendingCount = items.filter((item) => item.status === "pending").length;
-  const average = items.length
-    ? items.reduce((sum, item) => sum + item.prediction.disagreement_score, 0) / items.length
-    : 0;
+  const average = scoredItems.length
+    ? scoredItems.reduce((sum, item) => sum + (pairDisagreement(item.prediction) ?? 0), 0) / scoredItems.length
+    : null;
 
   const runBatch = () => {
     if (!csvFile) return;
@@ -91,7 +95,7 @@ export function ReviewQueue({
           { label: "Pairs in queue", value: String(items.length), tone: "text-cyan-300" },
           { label: "High conflict", value: String(highCount), tone: "text-rose-300" },
           { label: "Pending review", value: String(pendingCount), tone: "text-amber-300" },
-          { label: "Mean disagreement", value: percent(average), tone: "text-fuchsia-300" },
+          { label: "Mean disagreement", value: average === null ? "—" : percent(average), tone: "text-fuchsia-300" },
         ].map((card) => (
           <div key={card.label} className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
             <p className="text-[11px] uppercase tracking-wider text-slate-500">{card.label}</p>
@@ -113,7 +117,7 @@ export function ReviewQueue({
           </div>
           <div className="text-right">
             <span className="text-2xl font-bold tabular-nums text-cyan-300">{budget}%</span>
-            <p className="text-[11px] text-slate-500">{capacity} of {items.length} pairs</p>
+            <p className="text-[11px] text-slate-500">{capacity} of {scoredItems.length} complete pairs</p>
           </div>
         </div>
         <input
@@ -215,8 +219,9 @@ export function ReviewQueue({
 
         {visible.map((item) => {
           const rank = items.findIndex((entry) => entry.uid === item.uid) + 1;
-          const inBudget = rank <= capacity;
           const prediction = item.prediction;
+          const disagreement = pairDisagreement(prediction);
+          const inBudget = disagreement !== null && rank <= capacity;
           return (
             <article
               key={item.uid}
@@ -237,13 +242,15 @@ export function ReviewQueue({
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-bold text-slate-500">#{rank}</span>
-                    <span className={`rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${RISK_STYLES[prediction.risk_level]}`}>
-                      {prediction.risk_level}
-                    </span>
+                    {disagreement !== null && prediction.risk_level && (
+                      <span className={`rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${RISK_STYLES[prediction.risk_level]}`}>
+                        {prediction.risk_level}
+                      </span>
+                    )}
                     <span className={`rounded border px-2 py-0.5 text-[10px] font-medium ${STATUS_STYLES[item.status]}`}>
                       {item.status}
                     </span>
-                    {inBudget ? (
+                    {disagreement === null ? null : inBudget ? (
                       <span className="rounded bg-cyan-400/10 px-2 py-0.5 text-[10px] font-medium text-cyan-300">in budget</span>
                     ) : (
                       <span className="rounded bg-slate-700/50 px-2 py-0.5 text-[10px] text-slate-400">out of budget</span>
@@ -253,16 +260,22 @@ export function ReviewQueue({
                     {item.text || <span className="italic text-slate-500">Image-only pair · {item.imageName ?? "upload"}</span>}
                   </p>
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
-                    <span className="text-cyan-300">T: {displayLabel(prediction.text_top_label)}</span>
-                    <span className="text-fuchsia-300">I: {displayLabel(prediction.image_top_label)}</span>
-                    {prediction.is_conflict && <span className="text-rose-300">mismatch</span>}
+                    {prediction.text_available && prediction.text_top_label && <span className="text-cyan-300">T: {displayLabel(prediction.text_top_label)}</span>}
+                    {prediction.image_available && prediction.image_top_label && <span className="text-fuchsia-300">I: {displayLabel(prediction.image_top_label)}</span>}
+                    {disagreement !== null && prediction.is_conflict && <span className="text-rose-300">mismatch</span>}
                   </div>
                 </div>
 
                 <div className="flex flex-col items-end gap-2">
                   <div className="text-right">
-                    <p className="text-xl font-bold tabular-nums text-slate-100">{percent(prediction.disagreement_score)}</p>
-                    <p className="text-[10px] uppercase tracking-wider text-slate-500">disagreement</p>
+                    {disagreement === null ? (
+                      <p className="text-xs text-slate-400">{missingInputMessage(prediction)}</p>
+                    ) : (
+                      <>
+                        <p className="text-xl font-bold tabular-nums text-slate-100">{percent(disagreement)}</p>
+                        <p className="text-[10px] uppercase tracking-wider text-slate-500">disagreement</p>
+                      </>
+                    )}
                   </div>
                   <div className="flex flex-wrap justify-end gap-1.5">
                     <button type="button" onClick={() => onAct(item.uid, "approved")} title="Approve pair" className="rounded-md border border-emerald-500/40 bg-emerald-500/10 p-2 text-emerald-300 transition hover:bg-emerald-500/20">
@@ -280,6 +293,21 @@ export function ReviewQueue({
                   </div>
                 </div>
               </div>
+              <details className="mt-3 text-xs text-slate-400">
+                <summary className="cursor-pointer hover:text-slate-200">Class probabilities</summary>
+                <div className="mt-3">
+                  <ProbabilityBars
+                    textProbs={prediction.text_probs}
+                    imageProbs={prediction.image_probs}
+                    textTop={prediction.text_top_label}
+                    imageTop={prediction.image_top_label}
+                    textAvailable={prediction.text_available}
+                    imageAvailable={prediction.image_available}
+                    textBasis={prediction.text_prediction_basis}
+                    imageBasis={prediction.image_prediction_basis}
+                  />
+                </div>
+              </details>
             </article>
           );
         })}

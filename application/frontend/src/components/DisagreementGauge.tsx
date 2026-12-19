@@ -1,5 +1,5 @@
 import { AlertTriangle, CheckCircle2, GitCompareArrows, TrendingUp } from "lucide-react";
-import { displayLabel, percent, type PairPrediction, type RiskLevel } from "../types";
+import { displayLabel, missingInputMessage, pairDisagreement, percent, type PairPrediction, type RiskLevel } from "../types";
 
 interface Props {
   prediction: PairPrediction;
@@ -27,10 +27,28 @@ const STYLES: Record<RiskLevel, { text: string; ring: string; bg: string; label:
 };
 
 export function DisagreementGauge({ prediction }: Props) {
+  const message = missingInputMessage(prediction);
+  const disagreement = pairDisagreement(prediction);
+  if (message || disagreement === null || !prediction.risk_level) {
+    return (
+      <div className="rounded-xl border border-slate-700 bg-slate-900/60 p-5">
+        <p className="text-sm font-semibold text-slate-200">{message ?? "Disagreement unavailable"}</p>
+        <p className="mt-1 text-xs text-slate-400">Add both inputs to calculate disagreement.</p>
+        {prediction.text_available && prediction.text_top_label && (
+          <p className="mt-3 text-sm text-cyan-300">Text: {displayLabel(prediction.text_top_label)}</p>
+        )}
+        {prediction.image_available && prediction.image_top_label && (
+          <p className="mt-3 text-sm text-fuchsia-300">Image: {displayLabel(prediction.image_top_label)}</p>
+        )}
+      </div>
+    );
+  }
   const style = STYLES[prediction.risk_level];
+  const textProbability = prediction.text_probs.find((item) => item.label === prediction.text_top_label)?.probability;
+  const imageProbability = prediction.image_probs.find((item) => item.label === prediction.image_top_label)?.probability;
   const radius = 54;
   const circumference = 2 * Math.PI * radius;
-  const score = Math.min(1, Math.max(0, prediction.disagreement_score));
+  const score = Math.min(1, Math.max(0, disagreement));
   const Icon = prediction.risk_level === "high" ? AlertTriangle : prediction.is_conflict ? TrendingUp : CheckCircle2;
 
   return (
@@ -61,18 +79,20 @@ export function DisagreementGauge({ prediction }: Props) {
             {style.label}
           </div>
           <p className="mt-3 text-sm font-medium text-slate-200">
-            Text: <span className="text-cyan-300">{displayLabel(prediction.text_top_label)}</span>
+            Text: <span className="text-cyan-300">{prediction.text_top_label ? displayLabel(prediction.text_top_label) : ""}</span>
+            {textProbability !== undefined && <span className="ml-2 text-xs text-slate-400">{percent(textProbability)}</span>}
           </p>
           <p className="mt-1 text-sm font-medium text-slate-200">
-            Image: <span className="text-fuchsia-300">{displayLabel(prediction.image_top_label)}</span>
+            Image: <span className="text-fuchsia-300">{prediction.image_top_label ? displayLabel(prediction.image_top_label) : ""}</span>
+            {imageProbability !== undefined && <span className="ml-2 text-xs text-slate-400">{percent(imageProbability)}</span>}
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
             <span className="flex items-center gap-1 rounded-md bg-slate-800/70 px-2 py-1">
               <GitCompareArrows className="h-3 w-3" />
-              {prediction.score_method === "label_derived" ? "1 − cosine(dot) of class probs" : "learned agreement head"}
+              {prediction.score_method === "label_derived" ? "1 − class probability dot product" : "learned agreement head"}
             </span>
             <span className="rounded-md bg-slate-800/70 px-2 py-1">
-              agreement {percent(prediction.agreement_probability)}
+              {prediction.agreement_probability === null ? "Agreement unavailable" : `agreement ${percent(prediction.agreement_probability)}`}
             </span>
             {prediction.is_conflict && (
               <span className="rounded-md bg-rose-500/15 px-2 py-1 text-rose-300">conflict flag active</span>

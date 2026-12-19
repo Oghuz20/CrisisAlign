@@ -17,10 +17,10 @@ model/local/
 # Private inputs and generated research outputs
 /research/local/
 
-# FastAPI Backend
-backend/.venv/
-backend/model_bundle/
-backend/__pycache__/
+# Local application files
+application/backend/.venv/
+application/backend/model_bundle/
+application/backend/__pycache__/
 *.pt
 *.bin
 *.safetensors
